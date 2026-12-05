@@ -974,11 +974,87 @@
       }
     }
 
+
+    #demoBar {
+      position: fixed;
+      top: 6.2vh;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      gap: 0.35vw;
+      padding: 0.15vh 0.45vw 0.15vh 0.35vw;
+      border: 1px solid rgba(196, 161, 92, 0.4);
+      background: rgba(16, 8, 10, 0.78);
+      box-shadow: 0 0.4vh 1.4vh rgba(0, 0, 0, 0.45);
+      color: var(--cream);
+      pointer-events: auto;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: opacity 0.55s ease;
+    }
+    #demoBar[hidden] { display: none !important; }
+    #demoBar.is-idle {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #demoBar button {
+      appearance: none;
+      -webkit-appearance: none;
+      margin: 0;
+      border: 1px solid rgba(196, 161, 92, 0.45);
+      background: rgba(42, 16, 20, 0.55);
+      color: var(--gold-soft);
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.85em;
+      letter-spacing: 0.08em;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 0.55em;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    #demoBar button:focus {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+    #demoBar button:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+    #demoBar .demo-step {
+      font-size: 1.05em;
+      line-height: 1;
+    }
+    #demoLabel {
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.82em;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      padding: 0 0.7em;
+      white-space: nowrap;
+    }
+    #demoToday {
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    @media (max-height: 1000px), (max-width: 1600px) {
+      #demoBar {
+        top: 4.6vh;
+        padding: 0.1vh 0.35vw;
+        gap: 0.3vw;
+      }
+    }
+
     body.is-thanks .countdown,
     body.is-thanks #card-dinner,
     body.is-thanks #card-fact,
     body.is-thanks #card-spa,
-    body.is-thanks #card-count,
+    body.is-thanks #card-welcome,
     body.is-thanks #card-nils { display: none; }
   </style>
 </head>
@@ -1110,11 +1186,24 @@
           </div>
         </section>
 
-        <section class="card" id="card-count" data-card>
-          <div class="monogram" aria-hidden="true">HN</div>
-          <div class="card-kicker">Nedtelling</div>
-          <p class="hero-intro">Snart er det julaften</p>
-          <div class="count-units hero-units" id="heroUnits"></div>
+        <section class="card" id="card-welcome" data-card>
+          <div class="card-kicker">Hilsen fra resepsjonen</div>
+          <div class="buddy-wrap">
+            <div class="paw" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="58%" height="58%" fill="none" stroke="currentColor" stroke-width="2.2">
+                <ellipse cx="20" cy="18" rx="7" ry="9"/>
+                <ellipse cx="44" cy="18" rx="7" ry="9"/>
+                <ellipse cx="12" cy="32" rx="6.5" ry="8"/>
+                <ellipse cx="52" cy="32" rx="6.5" ry="8"/>
+                <path d="M20 46c0-8 7-14 12-14s12 6 12 14c0 7-5 11-12 11s-12-4-12-11z"/>
+              </svg>
+            </div>
+            <div>
+              <p class="buddy-text" id="welcomeBuddy">Jeg gleder meg til Tor, Marita og Nils kommer 19. desember. Jeg øver allerede på velkomstviften – en treåring skal få den største logren resepsjonen kan mønstre. Teppet foran peisen er klart.</p>
+              <div class="buddy-sign">Concierge Buddy</div>
+              <div class="tonight-mini">Innsjekking 19. desember</div>
+            </div>
+          </div>
         </section>
         <section class="card" id="card-nils" data-card>
           <div class="nils-tv">
@@ -1170,6 +1259,12 @@
   <canvas id="snow"></canvas>
   <div id="vignette"></div>
   <div id="dimmer"></div>
+  <div id="demoBar" hidden>
+    <button type="button" class="demo-step" id="demoPrev" aria-label="Forrige dag">◀</button>
+    <div id="demoLabel">Demo</div>
+    <button type="button" class="demo-step" id="demoNext" aria-label="Neste dag">▶</button>
+    <button type="button" id="demoToday">I dag</button>
+  </div>
 
   <script>
     (function () {
@@ -1247,7 +1342,68 @@
       var JULAFTEN = new Date(2026, 11, 24, 0, 0, 0, 0);
       var NYTTAR = new Date(2027, 0, 1, 0, 0, 0, 0);
 
-      var frozenDate = parseDatoParam();
+      var DEMO_STORAGE_KEY = "hotellNyheimDemoDate";
+      var DEMO_MIN = new Date(2026, 11, 1);
+      var DEMO_MAX = new Date(2027, 0, 2);
+      var DEMO_HIDE_FROM = new Date(2026, 11, 16);
+      var DEMO_IDLE_MS = 10000;
+
+      function realNow() {
+        if (typeof window.__nyheimRealNow === "function") {
+          try { return new Date(window.__nyheimRealNow()); } catch (err) {}
+        }
+        return new Date();
+      }
+
+      function parseDemoParam() {
+        var m = /(?:\?|&)demo=([01])(?:&|$)/.exec(window.location.search || "");
+        if (!m) return null;
+        return m[1] === "1";
+      }
+
+      function demoAllowed() {
+        var forced = parseDemoParam();
+        if (forced === false) return false;
+        if (forced === true) return true;
+        var n = realNow();
+        var day = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+        return day.getTime() < DEMO_HIDE_FROM.getTime();
+      }
+
+      function parseYmdFrozen(s) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
+        if (!m) return null;
+        var y = parseInt(m[1], 10);
+        var mo = parseInt(m[2], 10);
+        var d = parseInt(m[3], 10);
+        var dt = new Date(y, mo - 1, d);
+        if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+        if (dt.getTime() < DEMO_MIN.getTime()) return { y: 2026, mo: 12, d: 1 };
+        if (dt.getTime() > DEMO_MAX.getTime()) return { y: 2027, mo: 1, d: 2 };
+        return { y: y, mo: mo, d: d };
+      }
+
+      function readStoredDemoDate() {
+        try { return parseYmdFrozen(localStorage.getItem(DEMO_STORAGE_KEY)); }
+        catch (err) { return null; }
+      }
+
+      function writeStoredDemoDate(frozen) {
+        try {
+          if (!frozen) localStorage.removeItem(DEMO_STORAGE_KEY);
+          else localStorage.setItem(DEMO_STORAGE_KEY, ymd(new Date(frozen.y, frozen.mo - 1, frozen.d)));
+        } catch (err) {}
+      }
+
+      function initFrozenDate() {
+        var url = parseDatoParam();
+        if (url) return url;
+        if (!demoAllowed()) return null;
+        return readStoredDemoDate();
+      }
+
+      var frozenDate = initFrozenDate();
+      var datoFromUrl = !!parseDatoParam();
       var mode = "stay";
       var contentDate = null;
       var cardIndex = 0;
@@ -1287,7 +1443,7 @@
       }
 
       function now() {
-        var n = new Date();
+        var n = realNow();
         if (frozenDate) {
           return new Date(frozenDate.y, frozenDate.mo - 1, frozenDate.d, n.getHours(), n.getMinutes(), n.getSeconds(), n.getMilliseconds());
         }
@@ -1330,7 +1486,6 @@
         var label = document.getElementById("countLabel");
         var units = document.getElementById("countUnits");
         var msg = document.getElementById("countMsg");
-        var hero = document.getElementById("heroUnits");
         var dayStart = new Date(t.getFullYear(), t.getMonth(), t.getDate());
 
         if (beforeJulaften(t)) document.body.classList.add("is-before-jul");
@@ -1352,7 +1507,6 @@
           label.textContent = "Nedtelling til julaften";
           showUnits();
           units.innerHTML = unitsMarkup(left);
-          if (hero) hero.innerHTML = unitsMarkup(left);
           return;
         }
         if (dayStart.getTime() === JULAFTEN.getTime()) {
@@ -1462,7 +1616,7 @@
           document.getElementById("card-buddy"),
           document.getElementById("card-spa")
         ];
-        if (beforeJulaften(now())) list.push(document.getElementById("card-count"));
+        if (mode === "preview") list.push(document.getElementById("card-welcome"));
         list.push(document.getElementById("card-nils"));
         return list;
       }
@@ -1487,6 +1641,11 @@
 
       function nilsIndex() {
         for (var i = 0; i < cards.length; i++) if (isNilsCard(cards[i])) return i;
+        return -1;
+      }
+
+      function welcomeIndex() {
+        for (var i = 0; i < cards.length; i++) if (cards[i] && cards[i].id === "card-welcome") return i;
         return -1;
       }
 
@@ -1695,9 +1854,10 @@
 
       function showCard(i) {
         cardIndex = i;
+        var all = document.querySelectorAll("[data-card]");
+        for (var a = 0; a < all.length; a++) all[a].classList.remove("is-on");
         for (var c = 0; c < cards.length; c++) {
-          if (c === i) cards[c].classList.add("is-on");
-          else cards[c].classList.remove("is-on");
+          if (c === i && cards[c]) cards[c].classList.add("is-on");
         }
         renderDots();
         if (isNilsCard(cards[i])) playNilsCard();
@@ -1720,8 +1880,9 @@
           if (kort !== null) {
             start = kort;
             if (start < 0 || start >= cards.length) start = 0;
-          } else if (beforeJulaften(now()) && cards.length > 4) {
-            start = 4;
+          } else if (mode === "preview") {
+            var wi = welcomeIndex();
+            start = wi >= 0 ? wi : 0;
           }
         }
         showCard(start);
@@ -1765,12 +1926,18 @@
         }, 120000);
       }
 
+      var midnightTimer = null;
       function scheduleMidnight() {
+        if (midnightTimer) {
+          clearTimeout(midnightTimer);
+          midnightTimer = null;
+        }
         if (frozenDate) return;
-        var n = new Date();
+        var n = realNow();
         var next = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 1, 0);
         var wait = next.getTime() - n.getTime();
-        setTimeout(function () {
+        midnightTimer = setTimeout(function () {
+          midnightTimer = null;
           resolveMode(now());
           setupCards();
           scheduleMidnight();
@@ -2191,6 +2358,161 @@
         setInterval(wxFetch, WX_INTERVAL);
       }
 
+
+      var demoIdleTimer = null;
+
+      function demoDateObj(frozen) {
+        if (frozen) return new Date(frozen.y, frozen.mo - 1, frozen.d);
+        var n = realNow();
+        return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+      }
+
+      function formatDemoLabel(d) {
+        return "Demo: " + WEEKDAYS[d.getDay()] + " " + d.getDate() + ". " + MONTHS[d.getMonth()];
+      }
+
+      function addDaysFrozen(frozen, delta) {
+        var d = demoDateObj(frozen);
+        d.setDate(d.getDate() + delta);
+        if (d.getTime() < DEMO_MIN.getTime()) d = new Date(DEMO_MIN.getTime());
+        if (d.getTime() > DEMO_MAX.getTime()) d = new Date(DEMO_MAX.getTime());
+        return { y: d.getFullYear(), mo: d.getMonth() + 1, d: d.getDate() };
+      }
+
+      function isSameDay(a, b) {
+        return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+      }
+
+      function applyDemoDate(frozen, persist) {
+        frozenDate = frozen;
+        if (persist) writeStoredDemoDate(frozen);
+        resolveMode(now());
+        setupCards();
+        tick();
+        scheduleMidnight();
+        updateDemoBar();
+        bumpDemoIdle();
+      }
+
+      function stepDemo(delta) {
+        if (!demoAllowed()) return;
+        applyDemoDate(addDaysFrozen(frozenDate, delta), true);
+      }
+
+      function resetDemoToday() {
+        if (!demoAllowed()) return;
+        applyDemoDate(null, true);
+      }
+
+      function updateDemoBar() {
+        var bar = document.getElementById("demoBar");
+        if (!bar) return;
+        if (!demoAllowed()) {
+          bar.hidden = true;
+          bar.classList.remove("is-idle");
+          if (demoIdleTimer) { clearTimeout(demoIdleTimer); demoIdleTimer = null; }
+          return;
+        }
+        bar.hidden = false;
+        var shown = demoDateObj(frozenDate);
+        var label = document.getElementById("demoLabel");
+        if (label) label.textContent = formatDemoLabel(shown);
+        var prev = document.getElementById("demoPrev");
+        var next = document.getElementById("demoNext");
+        var today = document.getElementById("demoToday");
+        if (prev) prev.disabled = shown.getTime() <= DEMO_MIN.getTime();
+        if (next) next.disabled = shown.getTime() >= DEMO_MAX.getTime();
+        var real = realNow();
+        var isToday = isSameDay(shown, real);
+        if (today) {
+          today.disabled = isToday && !frozenDate;
+          today.setAttribute("aria-pressed", isToday && !frozenDate ? "true" : "false");
+        }
+      }
+
+      function setDemoIdle(idle) {
+        var bar = document.getElementById("demoBar");
+        if (!bar || bar.hidden) return;
+        if (idle) {
+          bar.classList.add("is-idle");
+          var ae = document.activeElement;
+          if (ae && bar.contains(ae) && typeof ae.blur === "function") ae.blur();
+        } else {
+          bar.classList.remove("is-idle");
+        }
+      }
+
+      function bumpDemoIdle() {
+        if (!demoAllowed()) return;
+        setDemoIdle(false);
+        if (demoIdleTimer) clearTimeout(demoIdleTimer);
+        demoIdleTimer = setTimeout(function () {
+          setDemoIdle(true);
+        }, DEMO_IDLE_MS);
+      }
+
+      function demoTargetInBar(el) {
+        var bar = document.getElementById("demoBar");
+        return !!(bar && el && bar.contains(el));
+      }
+
+      function setupDemoBar() {
+        var bar = document.getElementById("demoBar");
+        if (!bar) return;
+        updateDemoBar();
+        if (demoAllowed()) bumpDemoIdle();
+
+        document.getElementById("demoPrev").addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          stepDemo(-1);
+        }, false);
+        document.getElementById("demoNext").addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          stepDemo(1);
+        }, false);
+        document.getElementById("demoToday").addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          resetDemoToday();
+        }, false);
+
+        document.addEventListener("pointerdown", function () {
+          if (demoAllowed()) bumpDemoIdle();
+        }, true);
+
+        window.__nyheimApplyDemoDate = applyDemoDate;
+        window.__nyheimStepDemo = stepDemo;
+        window.__nyheimResetDemo = resetDemoToday;
+        window.__nyheimBumpDemoIdle = bumpDemoIdle;
+        window.__nyheimSetDemoIdle = setDemoIdle;
+
+        document.addEventListener("keydown", function (e) {
+          if (!demoAllowed()) return;
+          var k = e.key || "";
+          var key = k.toLowerCase();
+          if (key === "m") {
+            bumpDemoIdle();
+            return;
+          }
+          var inBar = demoTargetInBar(e.target);
+          var hidden = bar.classList.contains("is-idle") || bar.hidden;
+          var isStep = k === "ArrowLeft" || k === "ArrowRight" || k === "[" || k === "]";
+          if (isStep) {
+            var shouldHandle = inBar || k === "[" || k === "]" || hidden || !e.target || e.target === document.body || e.target === document.documentElement;
+            if (shouldHandle) {
+              e.preventDefault();
+              bumpDemoIdle();
+              if (k === "ArrowLeft" || k === "[") stepDemo(-1);
+              else stepDemo(1);
+              return;
+            }
+          }
+          bumpDemoIdle();
+        }, false);
+      }
+
       resolveMode(now());
       setupCards();
       setupLayout();
@@ -2203,6 +2525,7 @@
       startWeather();
       setupNilsControls();
       setupBgMusic();
+      setupDemoBar();
     })();
   </script>
 </body>

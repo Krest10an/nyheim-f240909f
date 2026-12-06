@@ -1258,7 +1258,7 @@
       opacity: 0;
       transform: translateY(1vh);
     }
-    #card-hint.is-on .hint-answer { animation: hintReveal 0.9s ease 8s forwards; }
+    #card-hint.is-on .hint-answer { animation: hintReveal 0.9s ease 60s forwards; }
     #card-hint.is-revealed .hint-answer { animation: none; opacity: 1; transform: none; }
     .hint-wait {
       margin-top: 2.6vh;
@@ -1269,7 +1269,7 @@
       color: var(--cream-dim);
       opacity: 0.8;
     }
-    #card-hint.is-on .hint-wait { animation: hintWaitOut 0.6s ease 8s forwards; }
+    #card-hint.is-on .hint-wait { animation: hintWaitOut 0.6s ease 60s forwards; }
     #card-hint.is-revealed .hint-wait { animation: none; opacity: 0; }
     @keyframes hintReveal { 0% { opacity: 0; transform: translateY(1vh); } 100% { opacity: 1; transform: none; } }
     @keyframes hintWaitOut { 0% { opacity: 0.8; } 100% { opacity: 0; } }
@@ -1431,7 +1431,7 @@
         <div class="preview-flag" id="previewFlag">Forhåndsvisning · 19. desember</div>
       </header>
       <div class="clock-block">
-        <div class="clock" id="clock">00:00:00</div>
+        <div class="clock" id="clock">00:00</div>
         <div class="today-date" id="todayDate"></div>
       </div>
 
@@ -1635,7 +1635,7 @@
           <p class="hint-clue" id="hintClue"></p>
           <div class="hint-sign">Concierge Buddy</div>
           <p class="hint-answer" id="hintAnswer"></p>
-          <div class="hint-wait" id="hintWait">Svaret kommer straks · trykk for å se det nå</div>
+          <div class="hint-wait" id="hintWait">Svaret kommer etter en stund · trykk for å se det nå</div>
         </section>
 
         <section class="card" id="card-vits" data-card>
@@ -1929,13 +1929,15 @@
       }
 
       function unitsMarkup(left) {
-        return unitHtml(left.days, "dager") + unitHtml(left.hours, "timer") + unitHtml(left.mins, "min") + unitHtml(left.secs, "sek");
+        return unitHtml(left.days, "dager") + unitHtml(left.hours, "timer") + unitHtml(left.mins, "min");
       }
 
       function beforeJulaften(t) {
         var dayStart = new Date(t.getFullYear(), t.getMonth(), t.getDate());
         return dayStart.getTime() < JULAFTEN.getTime();
       }
+
+      var lastCountStamp = "";
 
       function renderCountdown(t) {
         var box = document.getElementById("countdown");
@@ -1958,26 +1960,39 @@
           msg.hidden = false;
         }
 
+        var stamp, left;
         if (dayStart.getTime() < JULAFTEN.getTime()) {
-          var left = daysHoursMinSec(t, JULAFTEN);
+          left = daysHoursMinSec(t, JULAFTEN);
+          stamp = "pre|" + left.days + ":" + left.hours + ":" + left.mins;
+          if (stamp === lastCountStamp) return;
+          lastCountStamp = stamp;
           label.textContent = "Nedtelling til julaften";
           showUnits();
           units.innerHTML = unitsMarkup(left);
           return;
         }
         if (dayStart.getTime() === JULAFTEN.getTime()) {
+          stamp = "jul";
+          if (stamp === lastCountStamp) return;
+          lastCountStamp = stamp;
           label.textContent = "I dag";
           showMsg();
           msg.textContent = "Det er julaften i dag!";
           return;
         }
         if (t.getTime() < NYTTAR.getTime()) {
-          var left2 = daysHoursMinSec(t, NYTTAR);
+          left = daysHoursMinSec(t, NYTTAR);
+          stamp = "ny|" + left.days + ":" + left.hours + ":" + left.mins;
+          if (stamp === lastCountStamp) return;
+          lastCountStamp = stamp;
           label.textContent = "Nedtelling til nyttår";
           showUnits();
-          units.innerHTML = unitsMarkup(left2);
+          units.innerHTML = unitsMarkup(left);
           return;
         }
+        stamp = "nyttar";
+        if (stamp === lastCountStamp) return;
+        lastCountStamp = stamp;
         label.textContent = "I dag";
         showMsg();
         msg.textContent = "Godt nytt år!";
@@ -2049,10 +2064,21 @@
         else document.body.classList.remove("is-night");
       }
 
+      var lastClockHm = "";
+      var lastDateText = "";
+
       function tick() {
         var t = now();
-        document.getElementById("clock").textContent = pad(t.getHours()) + ":" + pad(t.getMinutes()) + ":" + pad(t.getSeconds());
-        document.getElementById("todayDate").textContent = formatDate(t);
+        var hm = pad(t.getHours()) + ":" + pad(t.getMinutes());
+        if (hm !== lastClockHm) {
+          document.getElementById("clock").textContent = hm;
+          lastClockHm = hm;
+        }
+        var ds = formatDate(t);
+        if (ds !== lastDateText) {
+          document.getElementById("todayDate").textContent = ds;
+          lastDateText = ds;
+        }
         applyNight(t);
         if (mode !== "thanks") renderCountdown(t);
         if (mode !== "thanks") {
@@ -3380,8 +3406,8 @@
 
       var HINT_HOUSE = {
         nyheimen: "I morgen blir middagen hjemme på hotellet, der Buddy allerede har luftet teppet foran peisen",
-        gammelheim: "I morgen går vi til huset der Solveig med det korte, grå håret åpner døren",
-        kongen: "I morgen går vi til en konge med rødt skjegg"
+        gammelheim: "I morgen går vi til det koselige huset der farmor lager verdens beste mat og farfar alltid har en god historie",
+        kongen: "I morgen går vi til onkel Erlend, kongen på toppen av bakken som tar imot oss som kongelige gjester"
       };
 
       var HINT_DISH = [
@@ -3539,11 +3565,10 @@
           var t = now();
           var m = t.getHours() * 60 + t.getMinutes();
           var inArr = nisseModeFor(t) === "live" && m >= NISSE_ARRIVE_MIN && m < NISSE_ARRIVE_MIN + NISSE_STAY_MIN;
-          return inArr ? 75000 : 40000;
+          return inArr ? 75000 : 60000;
         }
-        if (el && el.id === "card-vits") return 22000;
-        if (el && el.id === "card-hint") return 24000;
-        return 18000;
+        if (el && el.id === "card-hint") return 75000;
+        return 60000;
       }
 
       function scheduleNextCard() {

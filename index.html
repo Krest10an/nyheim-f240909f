@@ -1476,7 +1476,7 @@
               <div class="meta-value" id="hosts"></div>
             </div>
             <div>
-              <div class="meta-label">Adresse</div>
+              <div class="meta-label">Hvor</div>
               <div class="meta-value" id="address"></div>
             </div>
           </div>
@@ -1514,15 +1514,15 @@
             <div class="spa-copy">
               <div class="card-kicker">Spa-avdelingen</div>
               <h2 class="spa-title">Spa-avdelingen på Kongen på haugen</h2>
-              <p class="spa-lead">Badekar og spa kan bookes hos Erlend Olsen. Skann koden, så åpnes en ferdig melding – du fyller bare inn ønsket dag og tid.</p>
+              <p class="spa-lead">Badekar og spa kan bookes hos onkel Erlend. Skann koden, så åpnes en ferdig melding – du fyller bare inn ønsket dag og tid.</p>
               <div class="house-row">
                 <div>
                   <div class="meta-label">Vertskap</div>
-                  <div class="meta-value">Erlend Olsen</div>
+                  <div class="meta-value">Onkel Erlend</div>
                 </div>
                 <div>
-                  <div class="meta-label">Adresse</div>
-                  <div class="meta-value">Finstadveien 194</div>
+                  <div class="meta-label">Hvor</div>
+                  <div class="meta-value">Hos onkel Erlend på toppen av bakken</div>
                 </div>
               </div>
             </div>
@@ -1635,7 +1635,7 @@
                 <div class="nisse-small" id="nisseEtaSub"></div>
               </div>
             </div>
-            <div class="nisse-foot">Finstadveien 158 · stilisert kart – ruten er julemagi</div>
+            <div class="nisse-foot">Hotell Nyheim · stilisert kart – ruten er julemagi</div>
           </div>
           <div class="nisse-confetti" id="nisseConfetti" aria-hidden="true"></div>
         </section>
@@ -1688,7 +1688,7 @@
           </div>
           <div class="bg-hint" id="bgHint" data-bg="idle" title="Bakgrunnsmusikk starter ved første trykk" role="button" aria-label="Bakgrunnsmusikk">🔈</div>
         </div>
-        <div class="foot-note">Hotell Nyheim · Finstadveien 158 · Concierge Buddy er i tjeneste</div>
+        <div class="foot-note">Hotell Nyheim · Concierge Buddy er i tjeneste</div>
       </footer>
       <aside id="weather" hidden>
         <div class="wx-days">
@@ -1737,9 +1737,9 @@
   <script>
     (function () {
       var HOUSES = {
-        nyheimen: { name: "Nyheimen", hosts: "Kristian og Buddy", address: "Finstadveien 158" },
-        gammelheim: { name: "Gammelheim", hosts: "Bestemor og bestefar", address: "Finstadveien 206" },
-        kongen: { name: "Kongen på haugen", hosts: "Erlend", address: "Finstadveien 194" }
+        nyheimen: { name: "Nyheimen", hosts: "Kristian og Buddy", address: "Her på hotellet" },
+        gammelheim: { name: "Gammelheim", hosts: "Bestemor og bestefar", address: "Hos bestemor og bestefar" },
+        kongen: { name: "Kongen på haugen", hosts: "Erlend", address: "Hos onkel Erlend på toppen av bakken" }
       };
 
       var OVERASKELSE = {
@@ -1796,7 +1796,7 @@
         "2026-12-27": "Grøtdag! Hvis nissen får en klat smør, synes jeg conciergen også burde få. Jeg ligger klart ved skålen, helt tilfeldig.",
         "2026-12-28": "Restefest er min favorittmiddag. Alt er lov, og historien om hvor maten kommer fra blir bare bedre for hver tallerken.",
         "2026-12-29": "Taco hos Kongen på haugen. Jeg lover å ikke stjele vispa med rømme. Jeg prøver i hvert fall å love det.",
-        "2026-12-30": "Fiskekaker med råkost hjemme hos oss. Etterpå kan jeg anbefale en kort luftetur i Finstadveien. Jeg kjenner de beste snøhaugene.",
+        "2026-12-30": "Fiskekaker med råkost hjemme hos oss. Etterpå kan jeg anbefale en kort luftetur i nabolaget. Jeg kjenner de beste snøhaugene.",
         "2026-12-31": "Nyttårsaften! Jeg er ikke så glad i smell, så jeg holder resepsjonen innendørs og ønsker dere et stille, godt år. Kom trygt hjem, så vifter jeg dere inn.",
         "2027-01-01": "Godt nytt år! Jeg har allerede gjort dagens viktigste avtale: en lur i en solflekk, og ellers stå til tjeneste.",
         "2027-01-02": "Siste hele hotelldagen nærmer seg. Jeg har gjemt noen favorittpinner til neste besøk. Dere er alltid velkomne tilbake."
@@ -2627,9 +2627,9 @@
       }
 
 
-      /* Finstadveien 158, 8340 Stamsund, Vestvågøy kommune. */
-      var WX_LAT = 68.1446;
-      var WX_LON = 13.7487;
+      /* Værvarsel for Stamsund-området (avrundet posisjon). */
+      var WX_LAT = 68.14;
+      var WX_LON = 13.75;
       var WX_MET_URL = "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=" + WX_LAT + "&lon=" + WX_LON;
       var WX_KP_URL = "https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json";
       var WX_CACHE_KEY = "hotellNyheimWeather";
@@ -2966,7 +2966,7 @@
 
 
       /* ---------- Nissesporing ---------- */
-      var NISSE_ARRIVE_MIN = 18 * 60 + 30; /* EN konstant: når nissen kommer til Finstadveien 158 (HH*60+MM). Standard 18:30. */
+      var NISSE_ARRIVE_MIN = 18 * 60 + 30; /* EN konstant: når nissen kommer til Stamsund / Hotell Nyheim (HH*60+MM). Standard 18:30. */
       var NISSE_STAY_MIN = 30;
       var NISSE_SLEEP_UNTIL_H = 8;
       var NISSE_TOTAL_GIFTS = 2647318; /* om lag antall norske hjem */

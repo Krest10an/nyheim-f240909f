@@ -1095,6 +1095,57 @@
     .nm-inset-label { fill: var(--cream); font: 600 17px "Segoe UI", Roboto, Arial, sans-serif; paint-order: stroke; stroke: #10080a; stroke-width: 4px; }
     .nm-leader { stroke: rgba(196, 161, 92, 0.55); stroke-width: 1; stroke-dasharray: 2 4; fill: none; }
 
+    #nmWorld { transform-origin: 0 0; }
+    .nm-star-dot { fill: #f4d98a; animation: nmTwinkle 3.8s ease-in-out infinite; }
+    @keyframes nmTwinkle { 0%, 100% { opacity: 0.18; } 50% { opacity: 0.9; } }
+    .nm-here-ring { fill: none; stroke: #f4d98a; stroke-width: 1.6; opacity: 0; transform-box: fill-box; transform-origin: center; animation: nmHerePulse 2.6s ease-out infinite; }
+    .nm-here-ring.r2 { animation-delay: 1.3s; }
+    @keyframes nmHerePulse { 0% { opacity: 0.8; transform: scale(0.22); } 100% { opacity: 0; transform: scale(1); } }
+    .nm-home-pulse { fill: none; stroke: #f4d98a; stroke-width: 1.7; transform-box: fill-box; transform-origin: center; animation: nmHomePulse 2.8s ease-in-out infinite; }
+    @keyframes nmHomePulse { 0%, 100% { transform: scale(0.72); opacity: 0.22; } 50% { transform: scale(1.18); opacity: 0.7; } }
+    .nm-stop { transform-box: fill-box; transform-origin: center; }
+    .nm-stop.is-pop { animation: nmStopPop 0.7s ease-out; }
+    @keyframes nmStopPop { 0% { transform: scale(1); } 35% { transform: scale(1.85); } 100% { transform: scale(1); } }
+    #nmSleighBob { transform-box: fill-box; transform-origin: center; }
+    .nm-sleigh.is-flying #nmSleighBob { animation: nmGallop 0.55s ease-in-out infinite; }
+    .nm-sleigh.is-dwell #nmSleighBob { animation: nmHover 2.2s ease-in-out infinite; }
+    .nm-sleigh.is-sleep #nmSleighBob { animation: nmSleepBob 3.4s ease-in-out infinite; }
+    @keyframes nmGallop { 0%, 100% { transform: translate(0, 1px) rotate(-3deg); } 50% { transform: translate(0, -3.5px) rotate(3deg); } }
+    @keyframes nmHover { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(0, -2.5px); } }
+    @keyframes nmSleepBob { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(0, 1.5px); } }
+    .nm-spark { fill: #f4d98a; pointer-events: none; }
+    .nm-clouds { pointer-events: none; }
+    .nm-cloud { fill: rgba(232, 220, 196, 0.055); }
+    .nm-cloud.c1 { animation: nmDrift 64s linear infinite; }
+    .nm-cloud.c2 { animation: nmDrift 86s linear infinite reverse; animation-delay: -20s; }
+    .nm-cloud.c3 { animation: nmDrift 72s linear infinite; animation-delay: -40s; }
+    @keyframes nmDrift { 0% { transform: translateX(-50px); } 100% { transform: translateX(90px); } }
+    .nm-snow { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
+    .nm-snow i {
+      position: absolute;
+      top: -8%;
+      width: 0.22em;
+      height: 0.22em;
+      border-radius: 50%;
+      background: rgba(232, 220, 196, 0.55);
+      animation: nmFlake 13s linear infinite;
+    }
+    @keyframes nmFlake {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      8% { opacity: 0.7; }
+      100% { transform: translateY(118%) translateX(14px); opacity: 0.1; }
+    }
+    #card-nisse:not(.is-on) .nm-here-ring,
+    #card-nisse:not(.is-on) .nm-home-pulse,
+    #card-nisse:not(.is-on) #nmSleighBob,
+    #card-nisse:not(.is-on) .nm-cloud,
+    #card-nisse:not(.is-on) .nm-star-dot,
+    #card-nisse:not(.is-on) .nm-snow i,
+    #card-nisse:not(.is-on) .nm-glow,
+    #card-nisse:not(.is-on) .nm-ring,
+    #card-nisse:not(.is-on) .nm-stop.is-pop { animation-play-state: paused; }
+
+
     .nisse-info {
       flex: 1 1 0;
       min-width: 0;
@@ -1169,6 +1220,60 @@
     .nisse-teaser[hidden] { display: none !important; }
     .nisse-teaser svg { width: 3.2em; height: 1.6em; color: var(--gold-soft); flex: 0 0 auto; }
 
+
+    .hint-kicker-row {
+      display: flex;
+      align-items: center;
+      gap: 0.85vw;
+      margin-bottom: 0.2vh;
+    }
+    .hint-kicker-row .card-kicker { margin-bottom: 0; }
+    .hint-icon {
+      flex: 0 0 auto;
+      width: 2.6em;
+      height: 2.6em;
+      color: var(--gold);
+    }
+    .hint-icon svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .hint-clue {
+      font-size: 2.25em;
+      line-height: 1.28;
+      color: var(--cream);
+      max-width: 88%;
+      text-shadow: 0 0.15vh 1vh rgba(0, 0, 0, 0.5);
+    }
+    .hint-sign {
+      margin-top: 1.4vh;
+      font-size: 0.7em;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+      font-style: italic;
+    }
+    .hint-answer {
+      margin-top: 2.6vh;
+      font-size: 2.15em;
+      line-height: 1.22;
+      color: #f4d98a;
+      max-width: 88%;
+      opacity: 0;
+      transform: translateY(1vh);
+    }
+    #card-hint.is-on .hint-answer { animation: hintReveal 0.9s ease 8s forwards; }
+    #card-hint.is-revealed .hint-answer { animation: none; opacity: 1; transform: none; }
+    .hint-wait {
+      margin-top: 2.6vh;
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.85em;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cream-dim);
+      opacity: 0.8;
+    }
+    #card-hint.is-on .hint-wait { animation: hintWaitOut 0.6s ease 8s forwards; }
+    #card-hint.is-revealed .hint-wait { animation: none; opacity: 0; }
+    @keyframes hintReveal { 0% { opacity: 0; transform: translateY(1vh); } 100% { opacity: 1; transform: none; } }
+    @keyframes hintWaitOut { 0% { opacity: 0.8; } 100% { opacity: 0; } }
+
     .vits-q { font-size: 3em; line-height: 1.2; color: var(--cream); max-width: 85%; text-shadow: 0 0.15vh 1vh rgba(0, 0, 0, 0.5); }
     .vits-a {
       margin-top: 3vh;
@@ -1231,6 +1336,9 @@
       .nisse-foot { margin-top: 1vh; }
       .vits-q { font-size: 2.3em; }
       .vits-a { font-size: 2em; margin-top: 1.6vh; }
+      .hint-clue { font-size: 1.7em; }
+      .hint-answer { font-size: 1.65em; margin-top: 1.6vh; }
+      .hint-icon { width: 2em; height: 2em; }
     }
     @media (max-width: 900px) and (orientation: portrait) {
       #card-nisse { flex-direction: column; gap: 1.2vh; }
@@ -1240,6 +1348,7 @@
       .nisse-num { font-size: 1.5em; }
       .vits-q { font-size: 2em; max-width: 100%; }
       .vits-a { font-size: 1.7em; max-width: 100%; }
+      .hint-clue, .hint-answer { font-size: 1.55em; max-width: 100%; }
     }
 
     body.is-thanks .countdown,
@@ -1249,6 +1358,7 @@
     body.is-thanks #card-welcome,
     body.is-thanks #card-nisse,
     body.is-thanks #card-vits,
+    body.is-thanks #card-hint,
     body.is-thanks #card-nils { display: none; }
   </style>
 </head>
@@ -1432,7 +1542,9 @@
                 <radialGradient id="nmGlowGrad"><stop offset="0" stop-color="#f4d98a" stop-opacity="0.55"/><stop offset="1" stop-color="#f4d98a" stop-opacity="0"/></radialGradient>
               </defs>
               <g clip-path="url(#nmClip)">
+                <g id="nmWorld">
                 <rect class="nm-sea" x="0" y="0" width="820" height="560"/>
+                <g id="nmSky"></g>
                 <g class="nm-grat"><circle cx="410" cy="24" r="216.0"/><circle cx="410" cy="24" r="432.0"/><line x1="410" y1="24" x2="-244.7" y2="402.0"/><line x1="410" y1="24" x2="-124.6" y2="558.6"/><line x1="410" y1="24" x2="32.0" y2="678.7"/><line x1="410" y1="24" x2="214.3" y2="754.2"/><line x1="410" y1="24" x2="410.0" y2="780.0"/><line x1="410" y1="24" x2="605.7" y2="754.2"/><line x1="410" y1="24" x2="788.0" y2="678.7"/><line x1="410" y1="24" x2="944.6" y2="558.6"/><line x1="410" y1="24" x2="1064.7" y2="402.0"/></g>
                 <text class="nm-grat-label" x="416" y="237">80°N</text>
                 <text class="nm-grat-label" x="416" y="453">70°N</text>
@@ -1442,7 +1554,20 @@
                 <path id="nmDone" class="nm-done" d=""/>
                 <g id="nmStops"></g>
                 <g id="nmZzz" class="nm-zzz-wrap" style="display:none"><text class="nm-zzz" x="462" y="12">Zzz…</text></g>
-                <path class="nm-leader" d="M410.5 498.5 L612 470"/>
+                <g id="nmTrail"></g>
+                <g id="nmSleigh" class="nm-sleigh" transform="translate(410 24)">
+                  <circle class="nm-here-ring" r="28" cx="0" cy="0"/>
+                  <circle class="nm-here-ring r2" r="28" cx="0" cy="0"/>
+                  <circle class="nm-glow" r="40" cx="0" cy="0"/>
+                  <g id="nmSleighBob">
+                    <g id="nmSleighFlip">
+                      <use href="#ic-sleigh" xlink:href="#ic-sleigh" x="-44" y="-21" width="88" height="42"/>
+                    </g>
+                  </g>
+                </g>
+                </g>
+                <g id="nmHud">
+                <path id="nmLeader" class="nm-leader" d="M410.5 498.5 L612 470"/>
                 <g transform="translate(612 418)">
                   <rect class="nm-inset-frame" x="-3" y="-3" width="204.0" height="134.0"/>
                   <g transform="scale(0.66)" clip-path="url(#nmInsetClip)">
@@ -1454,14 +1579,17 @@
                   </g>
                   <text class="nm-inset-title" x="2" y="-8">Lofoten</text>
                 </g>
-                <g id="nmSleigh" class="nm-sleigh" transform="translate(410 24)">
-                  <circle class="nm-glow" r="40" cx="0" cy="0"/>
-                  <g id="nmSleighFlip">
-                    <use href="#ic-sleigh" xlink:href="#ic-sleigh" x="-44" y="-21" width="88" height="42"/>
-                  </g>
+                <g id="nmClouds" class="nm-clouds" pointer-events="none">
+                  <ellipse class="nm-cloud c1" cx="160" cy="90" rx="90" ry="22"/>
+                  <ellipse class="nm-cloud c1" cx="210" cy="102" rx="60" ry="16"/>
+                  <ellipse class="nm-cloud c2" cx="520" cy="70" rx="110" ry="24"/>
+                  <ellipse class="nm-cloud c3" cx="700" cy="200" rx="80" ry="18"/>
+                  <ellipse class="nm-cloud c2" cx="80" cy="300" rx="100" ry="20"/>
+                </g>
                 </g>
               </g>
             </svg>
+            <div class="nm-snow" aria-hidden="true"><i style="left:11%;animation-delay:-0.00s;animation-duration:11.0s"></i><i style="left:48%;animation-delay:-0.83s;animation-duration:12.4s"></i><i style="left:85%;animation-delay:-1.66s;animation-duration:13.8s"></i><i style="left:22%;animation-delay:-2.49s;animation-duration:15.2s"></i><i style="left:59%;animation-delay:-3.32s;animation-duration:16.6s"></i><i style="left:96%;animation-delay:-4.15s;animation-duration:11.0s"></i><i style="left:33%;animation-delay:-4.98s;animation-duration:12.4s"></i><i style="left:70%;animation-delay:-5.81s;animation-duration:13.8s"></i><i style="left:7%;animation-delay:-6.64s;animation-duration:15.2s"></i><i style="left:44%;animation-delay:-7.47s;animation-duration:16.6s"></i><i style="left:81%;animation-delay:-8.30s;animation-duration:11.0s"></i><i style="left:18%;animation-delay:-9.13s;animation-duration:12.4s"></i><i style="left:55%;animation-delay:-9.96s;animation-duration:13.8s"></i><i style="left:92%;animation-delay:-10.79s;animation-duration:15.2s"></i><i style="left:29%;animation-delay:-11.62s;animation-duration:16.6s"></i><i style="left:66%;animation-delay:-12.45s;animation-duration:11.0s"></i></div>
           </div>
           <div class="nisse-info">
             <div class="card-kicker" id="nisseKicker">Nissesporing · julaften</div>
@@ -1490,6 +1618,24 @@
             <div class="nisse-foot">Finstadveien 158 · stilisert kart – ruten er julemagi</div>
           </div>
           <div class="nisse-confetti" id="nisseConfetti" aria-hidden="true"></div>
+        </section>
+
+        <section class="card" id="card-hint" data-card>
+          <div class="hint-kicker-row">
+            <div class="hint-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 34h32"/>
+                <path d="M10 34c0-11 5.5-22 14-22s14 11 14 22"/>
+                <circle cx="24" cy="10" r="2.2" fill="currentColor" stroke="none"/>
+                <path d="M18 34c1.2-6 3.4-10 6-10s4.8 4 6 10"/>
+              </svg>
+            </div>
+            <div class="card-kicker">Hint for i morgen</div>
+          </div>
+          <p class="hint-clue" id="hintClue"></p>
+          <div class="hint-sign">Concierge Buddy</div>
+          <p class="hint-answer" id="hintAnswer"></p>
+          <div class="hint-wait" id="hintWait">Svaret kommer straks · trykk for å se det nå</div>
         </section>
 
         <section class="card" id="card-vits" data-card>
@@ -1936,6 +2082,7 @@
           document.getElementById("card-spa")
         ];
         if (mode === "preview") list.push(document.getElementById("card-welcome"));
+        if (hintVisibleOn(now())) list.push(document.getElementById("card-hint"));
         list.push(document.getElementById("card-vits"));
         list.push(document.getElementById("card-nils"));
         var nm = nisseModeFor(now());
@@ -2177,9 +2324,13 @@
         for (var a = 0; a < all.length; a++) all[a].classList.remove("is-on");
         var vc = document.getElementById("card-vits");
         if (vc) vc.classList.remove("is-revealed");
+        var hc = document.getElementById("card-hint");
+        if (hc) hc.classList.remove("is-revealed");
         document.documentElement.setAttribute("data-card", cards[i] ? cards[i].id : "");
         if (cards[i] && cards[i].id === "card-vits") applyVits(now());
+        if (cards[i] && cards[i].id === "card-hint") applyHint(now());
         if (cards[i] && cards[i].id === "card-nisse") renderNisse(now());
+        else stopNisseAnim();
         for (var c = 0; c < cards.length; c++) {
           if (c === i && cards[c]) cards[c].classList.add("is-on");
         }
@@ -2196,7 +2347,7 @@
         }
         var start = 0;
         var q = window.location.search || "";
-        var kn = /(?:\?|&)kort=(nils|nisse|vits)(?:&|$)/.exec(q);
+        var kn = /(?:\?|&)kort=(nils|nisse|vits|hint)(?:&|$)/.exec(q);
         if (kn) {
           var wantId = "card-" + kn[1];
           start = 0;
@@ -2809,8 +2960,26 @@
       function buildNisse() {
         if (nisseBuilt) return;
         nisseBuilt = true;
-        var ids = ["card-nisse", "nisseStatus", "nisseSub", "nisseArrival", "nisseHere", "nisseBuddy", "nisseGifts", "nisseDist", "nisseDistLabel", "nisseDistSub", "nisseEta", "nisseEtaLabel", "nisseEtaSub", "nisseKicker", "nmRoute", "nmDone", "nmStops", "nmSleigh", "nmSleighFlip", "nmZzz", "nisseConfetti", "nisseStatsWrap"];
+        var ids = ["card-nisse", "nisseStatus", "nisseSub", "nisseArrival", "nisseHere", "nisseBuddy", "nisseGifts", "nisseDist", "nisseDistLabel", "nisseDistSub", "nisseEta", "nisseEtaLabel", "nisseEtaSub", "nisseKicker", "nmRoute", "nmDone", "nmStops", "nmSleigh", "nmSleighFlip", "nmSleighBob", "nmZzz", "nmWorld", "nmSky", "nmTrail", "nmLeader", "nisseConfetti", "nisseStatsWrap"];
         for (var i = 0; i < ids.length; i++) nisseEl[ids[i]] = document.getElementById(ids[i]);
+        if (nisseEl.nmSky && !nisseEl.nmSky.childNodes.length) {
+          for (var st = 0; st < 26; st++) {
+            svgEl("circle", {
+              class: "nm-star-dot",
+              cx: ((st * 137.5 + 48) % 800 + 10).toFixed(1),
+              cy: ((st * 97.3 + 36) % 500 + 18).toFixed(1),
+              r: (0.7 + (st % 3) * 0.45).toFixed(2),
+              style: "animation-delay:" + (-(st * 0.41) % 3.8).toFixed(2) + "s"
+            }, nisseEl.nmSky);
+          }
+        }
+        if (nisseEl.nmTrail && !nisseEl.sparks) {
+          nisseEl.sparks = [];
+          for (var sp = 0; sp < 18; sp++) {
+            var el = svgEl("circle", { class: "nm-spark", r: 1.8, cx: 0, cy: 0, opacity: 0 }, nisseEl.nmTrail);
+            nisseEl.sparks.push({ el: el, x: 0, y: 0, life: 0, r: 1.8 });
+          }
+        }
         nisseEl.stops = [];
         var all = [];
         for (var s = 0; s < NISSE_WP.length - 1; s++) {
@@ -2829,6 +2998,7 @@
             svgEl("path", { class: "nm-star", d: "M" + p[0] + " " + (p[1] - 10) + " L" + (p[0] + 3) + " " + (p[1] - 3.5) + " L" + (p[0] + 10) + " " + (p[1] - 3) + " L" + (p[0] + 4.6) + " " + (p[1] + 1.6) + " L" + (p[0] + 6.4) + " " + (p[1] + 9) + " L" + p[0] + " " + (p[1] + 4.8) + " L" + (p[0] - 6.4) + " " + (p[1] + 9) + " L" + (p[0] - 4.6) + " " + (p[1] + 1.6) + " L" + (p[0] - 10) + " " + (p[1] - 3) + " L" + (p[0] - 3) + " " + (p[1] - 3.5) + " Z" }, g);
             svgEl("circle", { class: "nm-ring", cx: p[0], cy: p[1], r: 46 }, g);
             svgEl("circle", { class: "nm-ring r2", cx: p[0], cy: p[1], r: 46 }, g);
+            svgEl("circle", { class: "nm-home-pulse", cx: p[0], cy: p[1], r: 22 }, g);
             nisseEl.homeXY = p;
           } else {
             var c = svgEl("circle", { class: "nm-stop", cx: p[0], cy: p[1], r: w === 0 ? 5 : 4 }, g);
@@ -2851,12 +3021,246 @@
         }
       }
 
+
+      var nisseRaf = 0;
+      var nisseCam = { x: 410, y: 200, s: 1.1, ready: false };
+      var nisseLastPass = -1;
+      var nisseSparkT = 0;
+      var nisseFps = { n: 0, sum: 0, last: 0 };
+
+      function nisseMsOfDay(t) {
+        return t.getHours() * 60 + t.getMinutes() + t.getSeconds() / 60 + t.getMilliseconds() / 60000;
+      }
+
+      function nisseDir(s, pos, ll) {
+        if (!pos) return { angle: 0, flip: false };
+        var ahead;
+        if (pos.phase === "fly") {
+          ahead = nissePos(s + 6).ll;
+          var a0 = nisseProj(ll[0], ll[1]), b0 = nisseProj(ahead[0], ahead[1]);
+          if ((b0[0] - a0[0]) * (b0[0] - a0[0]) + (b0[1] - a0[1]) * (b0[1] - a0[1]) < 25) ahead = nissePos(s + 16).ll;
+        } else if (pos.idx < NISSE_LAST_IDX) ahead = [NISSE_WP[pos.idx + 1].lat, NISSE_WP[pos.idx + 1].lon];
+        else return { angle: 0, flip: false };
+        var a = nisseProj(ll[0], ll[1]), b = nisseProj(ahead[0], ahead[1]);
+        var dx = b[0] - a[0], dy = b[1] - a[1];
+        if (dx * dx + dy * dy < 0.25) return { angle: 0, flip: false };
+        var angle = Math.atan2(dy, dx) * 180 / Math.PI;
+        var flip = Math.abs(angle) > 90;
+        if (flip) angle += angle > 0 ? -180 : 180;
+        return { angle: angle, flip: flip };
+      }
+
+      function nisseCamTarget(ll, mode, arrived, m, xy) {
+        var x = xy[0], y = xy[1], s = 1.1;
+        var home = nisseEl.homeXY || nisseProj(NISSE_WP[NISSE_HOME_IDX].lat, NISSE_WP[NISSE_HOME_IDX].lon);
+        if (mode === "sleep") return { x: 410, y: 110, s: 1.28 };
+        if (m < NISSE_WP[0].a) return { x: 410, y: 150, s: 1.18 };
+        var minToArr = NISSE_ARRIVE_MIN - m;
+        if (arrived || (minToArr <= 75 && minToArr >= -NISSE_STAY_MIN)) {
+          var k = arrived ? 1 : (1 - Math.max(0, Math.min(1, minToArr / 75)));
+          k = 1 - (1 - k) * (1 - k);
+          s = 1.16 + 0.84 * k;
+          x = x + (home[0] - x) * (0.35 + 0.45 * k);
+          y = y + (home[1] - y) * (0.2 + 0.45 * k);
+        } else if (m > NISSE_ARRIVE_MIN + NISSE_STAY_MIN) {
+          var out = Math.min(1, (m - (NISSE_ARRIVE_MIN + NISSE_STAY_MIN)) / 80);
+          s = 1.95 - 0.85 * out;
+          if (y > 500) y = 500;
+        } else if (ll[0] < 76) {
+          s = 1.24;
+        } else {
+          s = 1.14;
+          if (y < 140) y = 140;
+        }
+        return { x: x, y: y, s: s };
+      }
+
+      function nisseMotionVars(t) {
+        var mode = nisseModeFor(t);
+        var m = nisseMsOfDay(t);
+        var ll, arrived = false, showZzz = false, doneSeg = -1, doneU = 0, passed = -1, gifts = 0, pos = null, flying = false;
+        if (mode === "sleep") {
+          ll = [90, 0];
+          gifts = NISSE_TOTAL_GIFTS;
+          doneSeg = NISSE_WP.length - 2;
+          doneU = 1;
+          passed = NISSE_WP.length;
+          showZzz = true;
+        } else {
+          var s = nisseBaseTime(m);
+          pos = nissePos(s);
+          ll = pos.ll;
+          var f = Math.max(0, Math.min(1, (m - NISSE_WP[0].a) / (1440 - NISSE_WP[0].a)));
+          gifts = Math.floor(NISSE_TOTAL_GIFTS * Math.min(1, f + 0.003 * Math.sin(f * 40) * f));
+          if (m < NISSE_WP[0].a) {
+            ll = [90, 0];
+            passed = 0;
+            pos = { phase: "dwell", idx: 0, ll: ll, seg: 0, u: 0 };
+          } else if (pos.phase === "dwell") {
+            doneSeg = Math.max(0, pos.idx - 1);
+            doneU = 1;
+            passed = pos.idx + 1;
+            if (pos.idx === 0) doneSeg = -1;
+            if (pos.idx === NISSE_HOME_IDX) arrived = true;
+          } else {
+            doneSeg = pos.seg;
+            doneU = pos.rawU;
+            passed = pos.seg + 1;
+            flying = true;
+          }
+        }
+        var heading = nisseDir(pos && (m >= NISSE_WP[0].a) ? nisseBaseTime(m) : NISSE_WP[0].a, pos, ll);
+        return { mode: mode, m: m, s: pos ? nisseBaseTime(m) : NISSE_WP[0].a, ll: ll, arrived: arrived, showZzz: showZzz, doneSeg: doneSeg, doneU: doneU, passed: passed, gifts: gifts, pos: pos, heading: heading, flying: flying, sleep: mode === "sleep" };
+      }
+
+      function nissePaintVisual(t, ts, preset) {
+        var E = nisseEl;
+        if (!E.nmSleigh) return;
+        var v = preset ? preset : nisseMotionVars(t);
+        if (!v.ll) return;
+        if (preset && !v.heading) {
+          var full = nisseMotionVars(t);
+          v.heading = full.heading;
+          v.flying = full.flying;
+          v.sleep = full.sleep;
+          v.s = full.s;
+          v.m = full.m;
+        }
+        var xy = nisseProj(v.ll[0], v.ll[1]);
+        if (v.arrived) xy = [xy[0] + 6, xy[1] - 30];
+        ts = ts || 0;
+        if (v.flying) {
+          xy[0] += Math.sin(ts / 420) * 2.2;
+          xy[1] += Math.cos(ts / 310) * 1.6;
+        } else if (!v.sleep) {
+          xy[0] += Math.sin(ts / 1400) * 1.2;
+          xy[1] += Math.cos(ts / 1800) * 0.8;
+        }
+        var tgt = nisseCamTarget(v.ll, v.mode, v.arrived, v.m == null ? nisseMsOfDay(t) : v.m, xy);
+        var cam = nisseCam;
+        if (!cam.ready) {
+          cam.x = tgt.x; cam.y = tgt.y; cam.s = tgt.s; cam.ready = true;
+        } else {
+          var jump = Math.abs(tgt.x - cam.x) > 180 || Math.abs(tgt.y - cam.y) > 180 || Math.abs(tgt.s - cam.s) > 0.35;
+          var k = jump ? 1 : 0.06;
+          cam.x += (tgt.x - cam.x) * k;
+          cam.y += (tgt.y - cam.y) * k;
+          cam.s += (tgt.s - cam.s) * k;
+        }
+        var sShow = cam.s * (1 + 0.01 * Math.sin(ts / 3800));
+        if (E.nmWorld) {
+          E.nmWorld.setAttribute("transform", "translate(410 280) scale(" + sShow.toFixed(3) + ") translate(" + (-cam.x).toFixed(1) + " " + (-cam.y).toFixed(1) + ")");
+        }
+        var ang = (v.heading && v.heading.angle) || 0;
+        var flip = !!(v.heading && v.heading.flip) || !!v.flipX;
+        E.nmSleigh.setAttribute("transform", "translate(" + xy[0].toFixed(1) + " " + xy[1].toFixed(1) + ") rotate(" + ang.toFixed(1) + ")");
+        if (E.nmSleighFlip) E.nmSleighFlip.setAttribute("transform", flip ? "scale(-1 1)" : "scale(1 1)");
+        var cls = "nm-sleigh" + (v.sleep ? " is-sleep" : v.flying ? " is-flying" : " is-dwell");
+        E.nmSleigh.setAttribute("class", cls);
+        var sx = 410 + sShow * (xy[0] - cam.x);
+        var sy = 280 + sShow * (xy[1] - cam.y);
+        E.nmSleigh.style.display = (sx < -50 || sx > 870 || sy < -50 || sy > 620) ? "none" : "block";
+        if (E.nmZzz) E.nmZzz.style.display = v.showZzz ? "block" : "none";
+
+        if (v.doneSeg != null) {
+          var pts = v.doneSeg >= 0 ? nisseRoutePts(v.doneSeg, v.doneU) : [];
+          if (E.nmDone) E.nmDone.setAttribute("d", ptsToD(pts));
+        }
+        if (E.stops && v.passed != null) {
+          for (var i = 0; i < E.stops.length; i++) {
+            var done = E.stops[i].idx < v.passed;
+            var pop = done && nisseLastPass >= 0 && E.stops[i].idx >= nisseLastPass && E.stops[i].idx < v.passed;
+            E.stops[i].el.setAttribute("class", "nm-stop" + (done ? " is-done" : "") + (pop ? " is-pop" : ""));
+          }
+          nisseLastPass = v.passed;
+        }
+
+        if (E.sparks) {
+          var dt = nisseFps.last ? Math.min(80, ts - nisseFps.last) : 16;
+          if (v.flying && ts - nisseSparkT > 48) {
+            nisseSparkT = ts;
+            var spk = E.sparks[0];
+            for (var k2 = 0; k2 < E.sparks.length; k2++) {
+              if (E.sparks[k2].life <= 0) { spk = E.sparks[k2]; break; }
+              if (E.sparks[k2].life < spk.life) spk = E.sparks[k2];
+            }
+            var rad = ((flip ? 180 : 0) + ang) * Math.PI / 180;
+            var jx = Math.sin(ts * 0.017 + xy[0]) * 3;
+            spk.x = xy[0] - Math.cos(rad) * 10 + jx;
+            spk.y = xy[1] - Math.sin(rad) * 10 + Math.cos(ts * 0.013) * 2;
+            spk.life = 1;
+            spk.r = 1.6 + (Math.abs(Math.sin(ts * 0.02)) * 1.6);
+          }
+          for (var k3 = 0; k3 < E.sparks.length; k3++) {
+            var sp = E.sparks[k3];
+            if (sp.life > 0) sp.life = Math.max(0, sp.life - dt / 900);
+            sp.el.setAttribute("cx", sp.x.toFixed(1));
+            sp.el.setAttribute("cy", sp.y.toFixed(1));
+            sp.el.setAttribute("r", (sp.r * (0.4 + 0.6 * sp.life)).toFixed(2));
+            sp.el.setAttribute("opacity", (sp.life * 0.85).toFixed(2));
+          }
+        }
+
+        if (E.nisseGifts && v.gifts != null) {
+          var gtxt = fmtNum(v.gifts);
+          if (E.nisseGifts.textContent !== gtxt) E.nisseGifts.textContent = gtxt;
+        }
+
+        if (E.nmLeader && E.homeXY) {
+          var hx = 410 + sShow * (E.homeXY[0] - cam.x);
+          var hy = 280 + sShow * (E.homeXY[1] - cam.y);
+          var on = hx > 16 && hx < 600 && hy > 16 && hy < 530 && sShow < 1.58;
+          E.nmLeader.style.display = on ? "block" : "none";
+          if (on) E.nmLeader.setAttribute("d", "M" + hx.toFixed(1) + " " + hy.toFixed(1) + " L612 470");
+        }
+      }
+
+      function nisseShouldAnimate() {
+        var c = nisseEl["card-nisse"] || document.getElementById("card-nisse");
+        return !!(c && c.classList.contains("is-on") && document.visibilityState !== "hidden");
+      }
+
+      function startNisseAnim() {
+        if (nisseRaf) return;
+        if (!nisseShouldAnimate()) return;
+        nisseFps = { n: 0, sum: 0, last: 0 };
+        function frame(ts) {
+          if (nisseFps.last) {
+            var d = ts - nisseFps.last;
+            if (d > 0 && d < 1000) { nisseFps.n++; nisseFps.sum += d; }
+          }
+          nisseFps.last = ts;
+          nissePaintVisual(now(), ts, null);
+          if (nisseShouldAnimate()) nisseRaf = requestAnimationFrame(frame);
+          else nisseRaf = 0;
+        }
+        nisseRaf = requestAnimationFrame(frame);
+      }
+
+      function stopNisseAnim() {
+        if (nisseRaf) { cancelAnimationFrame(nisseRaf); nisseRaf = 0; }
+        nisseCam.ready = false;
+      }
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "hidden") stopNisseAnim();
+        else if (nisseShouldAnimate()) startNisseAnim();
+      }, false);
+
+      window.__nyheimNisseFps = function () {
+        if (!nisseFps.n) return 0;
+        return 1000 / (nisseFps.sum / nisseFps.n);
+      };
+      window.__nyheimNisseCam = function () {
+        return { x: nisseCam.x, y: nisseCam.y, s: nisseCam.s, sleigh: nisseEl.nmSleigh ? nisseEl.nmSleigh.getAttribute("transform") : "", world: nisseEl.nmWorld ? nisseEl.nmWorld.getAttribute("transform") : "" };
+      };
+
       function renderNisse(t) {
         var mode = nisseModeFor(t);
         if (mode !== "live" && mode !== "sleep") return;
         buildNisse();
         var E = nisseEl;
-        var m = t.getHours() * 60 + t.getMinutes() + t.getSeconds() / 60;
+        var m = nisseMsOfDay(t);
         var homeLL = [NISSE_WP[NISSE_HOME_IDX].lat, NISSE_WP[NISSE_HOME_IDX].lon];
         var ll, gifts, status, sub, arrived = false, flipX = false;
         var distLabel = "Avstand til Stamsund", distVal = "", distSub = "";
@@ -2960,17 +3364,8 @@
         if (E.nisseHere) E.nisseHere.textContent = "Nissen er her! Sjekk under treet!";
         if (E.nisseBuddy) E.nisseBuddy.textContent = NISSE_BUDDY_LINE;
 
-        var pts = doneSeg >= 0 ? nisseRoutePts(doneSeg, doneU) : [];
-        E.nmDone.setAttribute("d", ptsToD(pts));
-        for (var i = 0; i < E.stops.length; i++) {
-          E.stops[i].el.setAttribute("class", "nm-stop" + (E.stops[i].idx < passed ? " is-done" : ""));
-        }
-        var xy = nisseProj(ll[0], ll[1]);
-        if (arrived) xy = [xy[0] + 6, xy[1] - 30];
-        E.nmSleigh.setAttribute("transform", "translate(" + xy[0].toFixed(1) + " " + xy[1].toFixed(1) + ")");
-        E.nmSleighFlip.setAttribute("transform", flipX ? "scale(-1 1)" : "scale(1 1)");
-        E.nmZzz.style.display = showZzz ? "block" : "none";
-        E.nmSleigh.style.display = (xy[1] > 585 || xy[0] < -30 || xy[0] > 850) ? "none" : "block";
+        nissePaintVisual(t, performance.now(), { ll: ll, arrived: arrived, doneSeg: doneSeg, doneU: doneU, passed: passed, showZzz: showZzz, gifts: gifts, flipX: flipX, mode: mode });
+        startNisseAnim();
       }
 
       function updateNisseTeasers(t) {
@@ -2980,6 +3375,101 @@
       }
 
       /* ---------- Dagens julevits ---------- */
+
+      var HINT_FROM = new Date(2026, 11, 18);
+
+      var HINT_HOUSE = {
+        nyheimen: "I morgen blir middagen hjemme på hotellet, der Buddy allerede har luftet teppet foran peisen",
+        gammelheim: "I morgen går vi til huset der Solveig med det korte, grå håret åpner døren",
+        kongen: "I morgen går vi til en konge med rødt skjegg"
+      };
+
+      var HINT_DISH = [
+        { re: /overraskelse/i, text: "og kokken røper ingen ting – selv Buddy får bare en hint av nesen!" },
+        { re: /hemmelig/i, text: "og menyen er så hemmelig at selv Buddy bare får snuse i gangen!" },
+        { re: /lutefisk|fiskeburger/i, text: "og det lukter noe lyst og sjøaktig fra kjøkkenet – eller er det en sprø burger som frister ved siden av?" },
+        { re: /pinnekjøtt|saltkjøtt/i, text: "og det lukter noe sprøtt og salt fra ovnen, som lam som har hengt og ventet på julen!" },
+        { re: /lammestek/i, text: "og det dufter av stekt lam, varmt og festlig, rett fra ovnen!" },
+        { re: /fiskesuppe|focaccia/i, text: "og det damper av en varm, gyllen suppe, med nybakt brød ved siden av!" },
+        { re: /ribbe/i, text: "og det knaser allerede i ovnen – noe sprøtt og gyllent med svor!" },
+        { re: /grøt|spekemat/i, text: "og det dufter av en varm bolle med en god klat smør – kanskje nissen får smake også!" },
+        { re: /restefest|\breste/i, text: "og tallerkenen blir en skattkiste av alt det gode som er igjen. Buddy synes det er den beste festen!" },
+        { re: /taco/i, text: "og det lukter krydder og varme lefser – man bygger middagen sin selv, lag på lag!" },
+        { re: /fiskekaker|råkost/i, text: "og det suser i pannen av runde, gyldne kaker fra sjøen, med noe friskt og sprøtt ved siden av!" },
+        { re: /kalkun/i, text: "og en stor, staselig fugl er i ovnen, nesten som om den skulle til fest i et annet land!" },
+        { re: /torsk|skrei/i, text: "og det lukter skrei og sjø, som om Lofotkysten selv kommer på besøk til bordet!" },
+        { re: /rakfisk/i, text: "og nesen til Buddy stusser litt – det lukter sterkt og spennende, som fisk som har fått sove lenge!" },
+        { re: /pizza/i, text: "og det dufter av stekt bunn, ost og noe som bobler i ovnen!" }
+      ];
+      var HINT_DISH_FALLBACK = "og nesen til Buddy sier at det blir noe godt på bordet!";
+
+      function ymdAddDays(d, days) {
+        var dt = new Date(d.getFullYear(), d.getMonth(), d.getDate() + days);
+        return ymd(dt);
+      }
+
+      function tomorrowMenu(t) {
+        var key = ymdAddDays(t, 1);
+        if (!Object.prototype.hasOwnProperty.call(MENU, key)) return null;
+        var menu = MENU[key];
+        var house = HOUSES[menu.house];
+        if (!house) return null;
+        return { key: key, menu: menu, house: house };
+      }
+
+      function hintVisibleOn(t) {
+        var day = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+        if (day.getTime() < HINT_FROM.getTime()) return false;
+        return !!tomorrowMenu(t);
+      }
+
+      function hintDishLine(dish) {
+        var s = String(dish || "");
+        for (var i = 0; i < HINT_DISH.length; i++) {
+          if (HINT_DISH[i].re.test(s)) return HINT_DISH[i].text;
+        }
+        return HINT_DISH_FALLBACK;
+      }
+
+      function buildHint(t) {
+        var tm = tomorrowMenu(t);
+        if (!tm) return null;
+        var place = HINT_HOUSE[tm.menu.house] || ("I morgen går vi til " + tm.house.name);
+        var clue = "Buddy har snust seg fram: " + place + " \u2026 " + hintDishLine(tm.menu.dish);
+        var answer = "Svar: " + tm.house.name + " \u2013 " + tm.menu.dish;
+        return { clue: clue, answer: answer, key: tm.key, house: tm.house.name, dish: tm.menu.dish };
+      }
+
+      function applyHint(t) {
+        var h = buildHint(t);
+        var q = document.getElementById("hintClue");
+        var a = document.getElementById("hintAnswer");
+        if (!h) {
+          if (q) q.textContent = "";
+          if (a) a.textContent = "";
+          return;
+        }
+        if (q) q.textContent = h.clue;
+        if (a) a.textContent = h.answer;
+      }
+
+      function revealHint() {
+        var c = document.getElementById("card-hint");
+        if (c) c.classList.add("is-revealed");
+      }
+
+      function setupHint() {
+        var c = document.getElementById("card-hint");
+        if (c) c.addEventListener("click", revealHint, false);
+        document.addEventListener("keydown", function (e) {
+          var k = e.key || "";
+          if ((k === "Enter" || k === " " || k === "OK" || e.keyCode === 13 || e.keyCode === 23) && cards[cardIndex] && cards[cardIndex].id === "card-hint") {
+            e.preventDefault();
+            revealHint();
+          }
+        }, false);
+      }
+
       var VITS = [
         ["Hva er rødt og hvitt og sier «ho-ho-ho»?", "Nissen!"],
         ["Hva sa den ene snøballen til den andre?", "«Skal vi rulle sammen?»"],
@@ -3052,6 +3542,7 @@
           return inArr ? 75000 : 40000;
         }
         if (el && el.id === "card-vits") return 22000;
+        if (el && el.id === "card-hint") return 24000;
         return 18000;
       }
 
@@ -3194,6 +3685,8 @@
         window.__nyheimResetDemo = resetDemoToday;
         window.__nyheimBumpDemoIdle = bumpDemoIdle;
         window.__nyheimSetDemoIdle = setDemoIdle;
+        window.__nyheimBuildHint = buildHint;
+        window.__nyheimHintVisibleOn = hintVisibleOn;
 
         document.addEventListener("keydown", function (e) {
           if (!demoAllowed()) return;
@@ -3234,6 +3727,7 @@
       setupBgMusic();
       setupDemoBar();
       setupVits();
+      setupHint();
     })();
   </script>
 </body>

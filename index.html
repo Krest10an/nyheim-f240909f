@@ -699,6 +699,25 @@
     .bg-hint[data-bg="off"] { opacity: 0.4; }
     .bg-hint[data-bg="ducked"] { opacity: 0.4; }
     .bg-hint[data-bg="idle"] { opacity: 0.55; }
+    .bg-hint[data-bg="quiet"] { opacity: 0.45; }
+
+    .foot-audio { display: flex; align-items: center; gap: 0.65vw; flex: 0 0 auto; }
+    .quiet-badge {
+      display: none;
+      align-items: center;
+      gap: 0.35vw;
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.68em;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cream-dim);
+      opacity: 0.55;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    html[data-quiet="1"] .quiet-badge { display: inline-flex; }
+    .quiet-badge svg { width: 0.95em; height: 0.95em; color: var(--gold-soft); flex: 0 0 auto; display: block; }
+
 
 
     #weather {
@@ -1659,7 +1678,15 @@
 
       <footer>
         <div class="dots" id="dots" aria-hidden="true"></div>
-        <div class="bg-hint" id="bgHint" data-bg="idle" title="Bakgrunnsmusikk starter ved første trykk" role="button" aria-label="Bakgrunnsmusikk">🔈</div>
+        <div class="foot-audio">
+          <div class="quiet-badge" id="quietBadge" title="Stille timer · bakgrunnsmusikk hviler til kl. 08:00">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 3.5a8.2 8.2 0 1 0 5.5 14.2A8.2 8.2 0 0 1 15 3.5z"/>
+            </svg>
+            <span>Stille timer</span>
+          </div>
+          <div class="bg-hint" id="bgHint" data-bg="idle" title="Bakgrunnsmusikk starter ved første trykk" role="button" aria-label="Bakgrunnsmusikk">🔈</div>
+        </div>
         <div class="foot-note">Hotell Nyheim · Finstadveien 158 · Concierge Buddy er i tjeneste</div>
       </footer>
       <aside id="weather" hidden>
@@ -1835,12 +1862,17 @@
         } catch (err) {}
       }
 
-      function parseNisseTid() {
-        var m = /(?:\?|&)nissetid=(\d{1,2})(?::|%3A)(\d{2})/i.exec(window.location.search || "");
+      function parseHmParam(name) {
+        var re = new RegExp("(?:\\?|&)" + name + "=(\\d{1,2})(?::|%3A)(\\d{2})", "i");
+        var m = re.exec(window.location.search || "");
         if (!m) return null;
         var h = parseInt(m[1], 10), mi = parseInt(m[2], 10);
         if (h > 23 || mi > 59) return null;
         return { h: h, m: mi, t0: realNow().getTime() };
+      }
+
+      function parseNisseTid() {
+        return parseHmParam("nissetid");
       }
 
       function initFrozenDate() {
@@ -1852,6 +1884,7 @@
       }
 
       var nisseClock = parseNisseTid();
+      var clockOverride = parseHmParam("klokke");
       var frozenDate = initFrozenDate();
       var datoFromUrl = !!parseDatoParam();
       var mode = "stay";
@@ -1894,11 +1927,12 @@
 
       function now() {
         var n = realNow();
-        if (nisseClock) {
+        var clock = clockOverride || nisseClock;
+        if (clock) {
           var by = frozenDate ? frozenDate.y : n.getFullYear();
           var bm = frozenDate ? frozenDate.mo - 1 : n.getMonth();
           var bd = frozenDate ? frozenDate.d : n.getDate();
-          return new Date(new Date(by, bm, bd, nisseClock.h, nisseClock.m, 0, 0).getTime() + (n.getTime() - nisseClock.t0));
+          return new Date(new Date(by, bm, bd, clock.h, clock.m, 0, 0).getTime() + (n.getTime() - clock.t0));
         }
         if (frozenDate) {
           return new Date(frozenDate.y, frozenDate.mo - 1, frozenDate.d, n.getHours(), n.getMinutes(), n.getSeconds(), n.getMilliseconds());
@@ -2080,6 +2114,7 @@
           lastDateText = ds;
         }
         applyNight(t);
+        tickQuietHours();
         if (mode !== "thanks") renderCountdown(t);
         if (mode !== "thanks") {
           var nmNow = nisseModeFor(t);
@@ -2171,6 +2206,7 @@
         var hint = document.getElementById("nilsHint");
         if (hint) hint.textContent = nilsSoundOn ? "Trykk OK for å dempe" : "Trykk OK for lyd";
         if (nilsSoundOn) {
+          if (isQuietHours(now())) grantQuietOverride();
           if (cardTimer) { clearTimeout(cardTimer); cardTimer = null; }
           if (!isNilsCard(cards[cardIndex])) {
             var idx = nilsIndex();
@@ -2227,6 +2263,64 @@
       var bgWanted = true;
       var bgUnlocked = false;
       var bgFadeTimer = null;
+      var QUIET_START_MIN = 19 * 60;
+      var QUIET_END_MIN = 8 * 60;
+      var QUIET_OVERRIDE_MS = 3 * 60 * 1000;
+      var quietOverrideUntil = 0;
+      var quietOverrideTimer = null;
+      var lastQuiet = null;
+
+      function isQuietHours(t) {
+        t = t || now();
+        var m = t.getHours() * 60 + t.getMinutes() + t.getSeconds() / 60 + t.getMilliseconds() / 60000;
+        return m >= QUIET_START_MIN || m < QUIET_END_MIN;
+      }
+
+      function quietOverrideActive() {
+        return quietOverrideUntil > 0 && realNow().getTime() < quietOverrideUntil;
+      }
+
+      function soundAllowed(t) {
+        return !isQuietHours(t || now()) || quietOverrideActive();
+      }
+
+      function clearQuietOverride() {
+        quietOverrideUntil = 0;
+        if (quietOverrideTimer) {
+          clearTimeout(quietOverrideTimer);
+          quietOverrideTimer = null;
+        }
+      }
+
+      function grantQuietOverride() {
+        quietOverrideUntil = realNow().getTime() + QUIET_OVERRIDE_MS;
+        if (quietOverrideTimer) clearTimeout(quietOverrideTimer);
+        quietOverrideTimer = setTimeout(function () {
+          quietOverrideTimer = null;
+          quietOverrideUntil = 0;
+          if (nilsSoundOn) setNilsSound(false);
+          syncBgMusic();
+          updateQuietUi();
+        }, QUIET_OVERRIDE_MS);
+        updateQuietUi();
+      }
+
+      function updateQuietUi() {
+        var q = isQuietHours(now());
+        document.documentElement.setAttribute("data-quiet", q ? "1" : "0");
+        var badge = document.getElementById("quietBadge");
+        if (badge) badge.hidden = !q;
+        updateBgHint();
+      }
+
+      function tickQuietHours() {
+        var q = isQuietHours(now());
+        if (q === lastQuiet) return;
+        lastQuiet = q;
+        if (q && !quietOverrideActive() && nilsSoundOn) setNilsSound(false);
+        syncBgMusic();
+        updateQuietUi();
+      }
 
       function bgEl() {
         return document.getElementById("bgMusic");
@@ -2239,6 +2333,10 @@
         if (!bgWanted) {
           state = "off";
           title = "Bakgrunnsmusikk av (M for å slå på)";
+          el.textContent = "🔇";
+        } else if (isQuietHours(now()) && !quietOverrideActive()) {
+          state = "quiet";
+          title = "Stille timer · bakgrunnsmusikk hviler til kl. 08:00";
           el.textContent = "🔇";
         } else if (!bgUnlocked) {
           state = "idle";
@@ -2276,7 +2374,7 @@
         var start = a.volume;
         if (ms <= 0 || Math.abs(start - target) < 0.005) {
           a.volume = target;
-          if (target === 0 && !bgWanted) {
+          if (target === 0 && (!bgWanted || (isQuietHours(now()) && !quietOverrideActive()))) {
             a.pause();
           }
           updateBgHint();
@@ -2290,7 +2388,7 @@
             clearInterval(bgFadeTimer);
             bgFadeTimer = null;
             a.volume = target;
-            if (target === 0 && !bgWanted) a.pause();
+            if (target === 0 && (!bgWanted || (isQuietHours(now()) && !quietOverrideActive()))) a.pause();
             updateBgHint();
           }
         }, 40);
@@ -2298,7 +2396,7 @@
       }
 
       function syncBgMusic() {
-        var target = (bgWanted && bgUnlocked && !nilsSoundOn) ? BG_VOL : 0;
+        var target = (bgWanted && bgUnlocked && !nilsSoundOn && soundAllowed()) ? BG_VOL : 0;
         fadeBgTo(target, BG_FADE_MS);
       }
 
@@ -2314,6 +2412,8 @@
       function toggleBgMusic() {
         bgWanted = !bgWanted;
         bgUnlocked = true;
+        if (bgWanted && isQuietHours(now())) grantQuietOverride();
+        else if (!bgWanted) clearQuietOverride();
         syncBgMusic();
         updateBgHint();
       }
@@ -2321,7 +2421,7 @@
       function setupBgMusic() {
         var a = bgEl();
         if (a) a.volume = 0;
-        updateBgHint();
+        updateQuietUi();
         document.addEventListener("pointerdown", function () {
           unlockBgMusic();
         }, true);
@@ -2362,7 +2462,10 @@
         }
         renderDots();
         if (isNilsCard(cards[i])) playNilsCard();
-        else pauseNilsIfQuiet();
+        else {
+          if (nilsSoundOn && isQuietHours(now())) setNilsSound(false);
+          pauseNilsIfQuiet();
+        }
       }
 
       function setupCards() {
@@ -3712,6 +3815,23 @@
         window.__nyheimSetDemoIdle = setDemoIdle;
         window.__nyheimBuildHint = buildHint;
         window.__nyheimHintVisibleOn = hintVisibleOn;
+        window.__nyheimIsQuietHours = isQuietHours;
+        window.__nyheimSoundAllowed = soundAllowed;
+        window.__nyheimUnlockBg = unlockBgMusic;
+        window.__nyheimSyncBg = syncBgMusic;
+        window.__nyheimBgState = function () {
+          var a = bgEl();
+          return {
+            wanted: bgWanted,
+            unlocked: bgUnlocked,
+            paused: !a || a.paused,
+            volume: a ? a.volume : 0,
+            quiet: isQuietHours(now()),
+            allowed: soundAllowed(),
+            nils: nilsSoundOn,
+            clock: pad(now().getHours()) + ":" + pad(now().getMinutes())
+          };
+        };
 
         document.addEventListener("keydown", function (e) {
           if (!demoAllowed()) return;

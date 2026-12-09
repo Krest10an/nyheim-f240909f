@@ -2242,7 +2242,7 @@
         { src: "media/nils-loop.mp4", poster: "media/nils-poster.jpg", title: "Nils på Hotell Nyheim" }
       ];
       var NILS_INDEX_KEY = "nyheimNilsVideoIndex";
-      var NILS_FALLBACK_DWELL_MS = 60000;   /* hvis videoen ikke spiller (stillbilde): vanlig korttid */
+      var NILS_FALLBACK_DWELL_MS = 40000;   /* hvis videoen ikke spiller (stillbilde): vanlig korttid */
       var NILS_SAFETY_EXTRA_MS = 10000;     /* sikkerhetsgrense: videolengde + 10 s */
       var NILS_SAFETY_UNKNOWN_MS = 300000;  /* sikkerhetsgrense hvis lengden er ukjent: 5 min */
       var nilsSoundOn = false;
@@ -2252,7 +2252,7 @@
       var nilsEndedHandled = false;
       var nilsShownAt = 0;
       var nilsHealthy = false;              /* videoen har tegnet bilder i denne visningen */
-      var nilsFallbackScheduled = false;    /* 60 s-reservetid er satt for denne visningen */
+      var nilsFallbackScheduled = false;    /* reservetid (vanlig korttid) er satt for denne visningen */
 
       function nilsReadIndex() {
         try {
@@ -2401,7 +2401,7 @@
 
       /* Planlegg når Nils-kortet skal gå videre.
          - Videoen spiller (bilder kommer): vent til «ended», med sikkerhetsgrense lengde + 10 s.
-         - Stillbilde/feil: vanlig 60 s korttid, så rotasjonen aldri står fast. */
+         - Stillbilde/feil: vanlig korttid (NILS_FALLBACK_DWELL_MS), så rotasjonen aldri står fast. */
       function scheduleNilsAdvance(reason) {
         clearNilsAdvance();
         if (!nilsAppearanceActive || cards.length < 2) return;
@@ -2410,7 +2410,7 @@
         if (nilsHealthy && reason !== "fallback") {
           ms = nilsSafetyMs() - elapsed;
         } else if (reason === "fallback") {
-          /* Stillbilde: vanlig 60 s korttid regnet fra kortet kom fram (aldri kortere enn 5 s igjen). */
+          /* Stillbilde: vanlig korttid regnet fra kortet kom fram (aldri kortere enn 5 s igjen). */
           ms = Math.max(5000, NILS_FALLBACK_DWELL_MS - elapsed);
         } else {
           ms = NILS_SAFETY_UNKNOWN_MS;
@@ -3975,10 +3975,10 @@
           var t = now();
           var m = t.getHours() * 60 + t.getMinutes();
           var inArr = nisseModeFor(t) === "live" && m >= NISSE_ARRIVE_MIN && m < NISSE_ARRIVE_MIN + NISSE_STAY_MIN;
-          return inArr ? 75000 : 60000;
+          return inArr ? 75000 : 40000;
         }
         if (el && el.id === "card-hint") return 75000;
-        return 60000;
+        return 40000;
       }
 
       function scheduleNextCard() {

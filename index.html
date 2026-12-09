@@ -250,22 +250,27 @@
       100% { transform: translate(-0.4vw, 0.25vh); }
     }
 
+    /* Værpanelet er alltid et eget rutenett-felt (aldri absolutt oppå kortet).
+       Layout 0/1 (stablet): egen rad mellom kort og bunntekst.
+       Layout 2/3 (sidekolonne): nederst i sidekolonnen under klokke/nedtelling. */
     .frame.layout-0 {
       grid-template-columns: 1fr auto;
-      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      grid-template-rows: auto auto minmax(0, 1fr) auto auto;
       grid-template-areas:
         "brand clock"
         "count count"
         "stage stage"
+        "weather weather"
         "foot foot";
     }
     .frame.layout-1 {
       grid-template-columns: auto 1fr;
-      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      grid-template-rows: auto auto minmax(0, 1fr) auto auto;
       grid-template-areas:
         "clock brand"
         "count count"
         "stage stage"
+        "weather weather"
         "foot foot";
     }
     .frame.layout-1 .brand { text-align: right; }
@@ -273,11 +278,12 @@
 
     .frame.layout-2 {
       grid-template-columns: minmax(0, 1fr) minmax(22vw, 30vw);
-      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      grid-template-rows: auto auto auto minmax(0, 1fr) auto;
       grid-template-areas:
         "stage brand"
         "stage clock"
         "stage count"
+        "stage weather"
         "foot foot";
     }
     .frame.layout-2 .clock-block { text-align: left; }
@@ -285,11 +291,12 @@
 
     .frame.layout-3 {
       grid-template-columns: minmax(22vw, 30vw) minmax(0, 1fr);
-      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      grid-template-rows: auto auto auto minmax(0, 1fr) auto;
       grid-template-areas:
         "brand stage"
         "clock stage"
         "count stage"
+        "weather stage"
         "foot foot";
     }
     .frame.layout-3 .clock-block { text-align: left; }
@@ -447,6 +454,20 @@
       height: 100%;
       overflow: hidden;
     }
+    /* Stillbilde vises oppå Nils-videoen til videoen faktisk har tegnet bilder. */
+    .nils-poster {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+    #card-nils.nils-fallback .nils-poster { opacity: 1; }
     .nils-tv video {
       width: 100%;
       height: 100%;
@@ -468,6 +489,7 @@
       font-size: 1.15em;
       letter-spacing: 0.03em;
       pointer-events: none;
+      z-index: 2;
     }
     .nils-caption svg {
       width: 1.15em;
@@ -487,6 +509,7 @@
       color: var(--cream-dim);
       opacity: 0.75;
       pointer-events: none;
+      z-index: 2;
     }
 
     .monogram {
@@ -743,26 +766,37 @@
 
 
     #weather {
-      position: absolute;
+      position: relative;
+      grid-area: weather;
       z-index: 5;
-      width: max-content;
-      max-width: 30vw;
-      padding: 1.3vh 1.25vw 1.1vh;
+      width: auto;
+      max-width: none;
+      justify-self: stretch;
+      align-self: stretch;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5vh 1.5vw;
+      padding: 0.7vh 1.2vw 0.6vh;
       border: 1px solid rgba(196, 161, 92, 0.34);
       background: rgba(16, 8, 10, 0.82);
       box-shadow: 0 0.5vh 1.6vh rgba(0, 0, 0, 0.45);
       pointer-events: none;
-      animation: weatherDrift 68s ease-in-out infinite alternate;
     }
+    .frame.layout-2 #weather,
+    .frame.layout-3 #weather {
+      align-self: end;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.8vh;
+    }
+    .frame.layout-2 .wx-aurora,
+    .frame.layout-3 .wx-aurora { flex-wrap: wrap; }
     #weather[hidden] { display: none !important; }
     @keyframes weatherDrift {
       0% { transform: translate(0, 0); }
       100% { transform: translate(-0.55vw, 0.4vh); }
     }
-    .frame.layout-0 #weather { top: auto; left: auto; right: 0; bottom: 5.8vh; }
-    .frame.layout-1 #weather { top: auto; right: auto; left: 0; bottom: 5.8vh; }
-    .frame.layout-2 #weather { top: 0; left: 0; right: auto; bottom: auto; }
-    .frame.layout-3 #weather { top: 0; right: 0; left: auto; bottom: auto; }
 
     .wx-days {
       display: flex;
@@ -877,10 +911,6 @@
        On shorter or narrower viewports (tablets, browser chrome) take the
        weather widget out of the card and give it its own row. */
     @media (min-width: 1601px) and (min-height: 1001px) {
-      html[data-weather="ok"] .frame.layout-0 .card:not(#card-nils):not(#card-nisse),
-      html[data-weather="ok"] .frame.layout-1 .card:not(#card-nils):not(#card-nisse) {
-        padding-bottom: 21vh;
-      }
       html[data-weather="ok"] .frame.layout-0 .spa-qr,
       html[data-weather="ok"] .frame.layout-1 .spa-qr {
         width: min(32vh, 20vw);
@@ -927,7 +957,7 @@
           "stage brand"
           "stage clock"
           "stage count"
-          "weather weather"
+          "stage weather"
           "foot foot";
       }
       .frame.layout-3 {
@@ -936,7 +966,7 @@
           "brand stage"
           "clock stage"
           "count stage"
-          "weather weather"
+          "weather stage"
           "foot foot";
       }
       #weather,
@@ -1363,9 +1393,6 @@
     .frame.layout-3 .nisse-small { display: none; }
 
     #weather { transition: opacity 0.6s ease; }
-    @media (min-width: 1601px) and (min-height: 1001px) {
-      html[data-card="card-nisse"] #weather { opacity: 0; }
-    }
     @media (max-height: 700px) {
       #card-nisse { padding: 1.2vh 1.4vw; gap: 1.6vw; }
       .nisse-status { font-size: 2em; }
@@ -1687,9 +1714,10 @@
           <div class="vits-hint" id="vitsHint">Svaret kommer straks · trykk for å se det nå</div>
         </section>
 
-        <section class="card" id="card-nils" data-card>
+        <section class="card nils-fallback" id="card-nils" data-card>
           <div class="nils-tv">
-            <video id="nilsVideo" src="media/nils-loop-muted.mp4" muted autoplay playsinline webkit-playsinline loop preload="auto" disablepictureinpicture></video>
+            <img class="nils-poster" id="nilsPoster" src="media/nils-poster.jpg" alt="" aria-hidden="true">
+            <video id="nilsVideo" src="media/nils-loop-muted.mp4" poster="media/nils-poster.jpg" muted playsinline webkit-playsinline loop preload="auto" disablepictureinpicture></video>
             <div class="nils-caption">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4v12.55A3.5 3.5 0 1 0 12 20V8h6V4h-8z"/></svg>
               Nils på Hotell Nyheim
@@ -2203,9 +2231,82 @@
         return -1;
       }
 
+      /* Nils-video: robust oppstart. Samsung-TV (Tizen) har ofte bare én maskinvaredekoder,
+         så den usynlige vaken-videoen settes på pause før Nils starter. */
+      var nilsWatchTimer = null;
+      var nilsRetryTimer = null;
+      var nilsFrameSeen = false;
+      var nilsFrameStamp = 0;
+      var nilsTries = 0;
+
+      function nilsCardEl() { return document.getElementById("card-nils"); }
+      function nilsCardIsOn() { var c = nilsCardEl(); return !!(c && c.classList.contains("is-on")); }
+
+      function yieldVaken() {
+        try { if (window.__nyheimVakenYield) window.__nyheimVakenYield(true); } catch (e) {}
+      }
+      function releaseVaken() {
+        try { if (window.__nyheimVakenYield) window.__nyheimVakenYield(false); } catch (e) {}
+      }
+
+      function setNilsFallback(on) {
+        var c = nilsCardEl();
+        if (c) c.classList.toggle("nils-fallback", !!on);
+      }
+
+      function nilsMarkFrame() {
+        nilsFrameSeen = true;
+        nilsFrameStamp = Date.now();
+        setNilsFallback(false);
+      }
+
+      function nilsTryPlay(reload) {
+        var v = document.getElementById("nilsVideo");
+        if (!v) return;
+        try {
+          if (reload) {
+            try { v.load(); } catch (e0) {}
+          }
+          var p = v.play();
+          if (p && p.catch) p.catch(function () {});
+        } catch (e) {}
+      }
+
+      function nilsWatch() {
+        nilsWatchTimer = null;
+        if (!nilsCardIsOn()) return;
+        var v = document.getElementById("nilsVideo");
+        if (!v) return;
+        var fresh = nilsFrameSeen && (Date.now() - nilsFrameStamp < 2500);
+        if (fresh && !v.paused) {
+          setNilsFallback(false);
+          nilsWatchTimer = setTimeout(nilsWatch, 2000);
+          return;
+        }
+        /* Ingen nye bilder: vis stillbildet og prøv å starte videoen på nytt. */
+        setNilsFallback(true);
+        nilsTries++;
+        nilsTryPlay(nilsTries % 2 === 0 || v.error || v.readyState === 0);
+        nilsWatchTimer = setTimeout(nilsWatch, 3000);
+      }
+
+      function startNilsWatch() {
+        if (nilsWatchTimer) clearTimeout(nilsWatchTimer);
+        nilsFrameSeen = false;
+        nilsTries = 0;
+        nilsWatchTimer = setTimeout(nilsWatch, 3000);
+      }
+
+      function stopNilsWatch() {
+        if (nilsWatchTimer) { clearTimeout(nilsWatchTimer); nilsWatchTimer = null; }
+        if (nilsRetryTimer) { clearTimeout(nilsRetryTimer); nilsRetryTimer = null; }
+      }
+
       function playNilsCard() {
         var v = document.getElementById("nilsVideo");
         if (!v) return;
+        yieldVaken();
+        startNilsWatch();
         if (!nilsSoundOn) {
           if (v.getAttribute("src") !== NILS_MUTED_SRC) v.src = NILS_MUTED_SRC;
           v.muted = true;
@@ -2274,7 +2375,15 @@
         }, false);
         var v = document.getElementById("nilsVideo");
         if (v) {
+          if (typeof v.requestVideoFrameCallback === "function") {
+            var onFrame = function () {
+              nilsMarkFrame();
+              try { v.requestVideoFrameCallback(onFrame); } catch (e) {}
+            };
+            try { v.requestVideoFrameCallback(onFrame); } catch (e) {}
+          }
           v.addEventListener("timeupdate", function () {
+            if (!v.paused && v.readyState >= 2) nilsMarkFrame();
             document.documentElement.setAttribute("data-nils-playing", v.paused ? "0" : "1");
             document.documentElement.setAttribute("data-nils-time", String(Math.floor(v.currentTime * 10) / 10));
           }, false);
@@ -2488,6 +2597,8 @@
         else {
           if (nilsSoundOn && isQuietHours(now())) setNilsSound(false);
           pauseNilsIfQuiet();
+          stopNilsWatch();
+          releaseVaken();
         }
       }
 
@@ -4106,12 +4217,40 @@
       var v = document.getElementById("vakenVideo");
       var lock = null;
       var lockPending = false;
+      var yielded = false; /* Nils-kortet er framme og skal ha dekoderen */
+
+      /* Samsung Tizen-TV: ofte bare én maskinvaredekoder. Spill aldri vaken-videoen
+         samtidig med en annen video (Nils). En spillende video holder skjermen våken uansett. */
+      function nilsCardShowing() {
+        try {
+          var c = document.getElementById("card-nils");
+          return !!(c && c.classList.contains("is-on"));
+        } catch (e) { return false; }
+      }
+
+      function otherVideoBusy() {
+        if (yielded || nilsCardShowing()) return true;
+        try {
+          var all = document.getElementsByTagName("video");
+          for (var i = 0; i < all.length; i++) {
+            var o = all[i];
+            if (o === v) continue;
+            if (!o.paused && !o.ended) return true;
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      function pauseVaken() {
+        try { if (v && !v.paused) v.pause(); } catch (e) {}
+      }
 
       function tryPlay() {
         if (!v) return;
         try {
           v.muted = true;
           v.defaultMuted = true;
+          if (otherVideoBusy()) { pauseVaken(); return; }
           if (!v.paused && !v.ended) return;
           var p = v.play();
           if (p && typeof p.catch === "function") p.catch(function () {});
@@ -4151,6 +4290,26 @@
         if (document.visibilityState !== "hidden") keepAwake();
       }, false);
       window.addEventListener("pageshow", keepAwake, false);
+      window.__nyheimVakenYield = function (on) {
+        yielded = !!on;
+        if (yielded) pauseVaken();
+        else setTimeout(tryPlay, 300);
+      };
+
+      /* Følg andre videoer: start/stopp av Nils-videoen styrer vaken-videoen. */
+      try {
+        var vids = document.getElementsByTagName("video");
+        for (var vi = 0; vi < vids.length; vi++) {
+          if (vids[vi] === v) continue;
+          (function (o) {
+            o.addEventListener("play", function () { pauseVaken(); }, false);
+            o.addEventListener("playing", function () { pauseVaken(); }, false);
+            o.addEventListener("pause", function () { setTimeout(tryPlay, 500); }, false);
+            o.addEventListener("ended", function () { setTimeout(tryPlay, 500); }, false);
+          })(vids[vi]);
+        }
+      } catch (e) {}
+
       if (v) {
         v.addEventListener("pause", function () { setTimeout(tryPlay, 1000); }, false);
         v.addEventListener("stalled", function () { setTimeout(tryPlay, 1000); }, false);
@@ -4168,7 +4327,9 @@
         return {
           video: v ? { paused: v.paused, t: v.currentTime, muted: v.muted, loop: v.loop, src: v.currentSrc, w: v.videoWidth, h: v.videoHeight, ready: v.readyState } : null,
           wakeLockApi: !!(navigator.wakeLock && navigator.wakeLock.request),
-          wakeLockHeld: !!(lock && !lock.released)
+          wakeLockHeld: !!(lock && !lock.released),
+          yielded: yielded,
+          otherBusy: otherVideoBusy()
         };
       };
     })();

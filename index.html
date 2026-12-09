@@ -1717,10 +1717,10 @@
         <section class="card nils-fallback" id="card-nils" data-card>
           <div class="nils-tv">
             <img class="nils-poster" id="nilsPoster" src="media/nils-poster.jpg" alt="" aria-hidden="true">
-            <video id="nilsVideo" src="media/nils-loop-muted.mp4" poster="media/nils-poster.jpg" muted playsinline webkit-playsinline loop preload="auto" disablepictureinpicture></video>
+            <video id="nilsVideo" src="media/nils-loop.mp4" poster="media/nils-poster.jpg" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture></video>
             <div class="nils-caption">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4v12.55A3.5 3.5 0 1 0 12 20V8h6V4h-8z"/></svg>
-              Nils på Hotell Nyheim
+              <span id="nilsCaptionText">Nils på Hotell Nyheim</span>
             </div>
             <div class="nils-hint" id="nilsHint">Trykk OK for lyd</div>
           </div>
@@ -2213,9 +2213,84 @@
         }
       }
 
-      var NILS_MUTED_SRC = "media/nils-loop-muted.mp4";
-      var NILS_SOUND_SRC = "media/nils-loop.mp4";
+      /* =====================================================================
+         NILS-VIDEOER (spilleliste for Nils-kortet)
+         ---------------------------------------------------------------------
+         Legg til nye videoer i lista under. Hver gang Nils-kortet vises,
+         spilles NESTE video i lista fra begynnelsen (én gang, uten loop),
+         og kortet blir stående til videoen er ferdig.
+         Indeksen lagres i localStorage, så rekkefølgen overlever omlasting
+         (f.eks. den daglige omlastingen kl. 04:00).
+
+         Felter per video:
+           src     – MP4 (H.264 + AAC). Samme fil brukes med og uten lyd;
+                     lyden styres med video.muted (OK/Enter på Nils-kortet).
+           poster  – stillbilde (JPG) som vises til videoen har tegnet bilder.
+           title   – teksten i etiketten nede til venstre på kortet.
+
+         Lag TV-vennlig MP4 + plakat fra en mobilvideo med:
+           tools/lag-tv-video.sh <mobilvideo> <navn>
+         som lager media/<navn>.mp4 og media/<navn>-poster.jpg.
+
+         Eksempel med to videoer:
+           var NILS_VIDEOS = [
+             { src: "media/nils-loop.mp4", poster: "media/nils-poster.jpg", title: "Nils på Hotell Nyheim" },
+             { src: "media/nils-2.mp4",    poster: "media/nils-2-poster.jpg", title: "Nils og Buddy" }
+           ];
+         ===================================================================== */
+      var NILS_VIDEOS = [
+        { src: "media/nils-loop.mp4", poster: "media/nils-poster.jpg", title: "Nils på Hotell Nyheim" }
+      ];
+      var NILS_INDEX_KEY = "nyheimNilsVideoIndex";
+      var NILS_FALLBACK_DWELL_MS = 60000;   /* hvis videoen ikke spiller (stillbilde): vanlig korttid */
+      var NILS_SAFETY_EXTRA_MS = 10000;     /* sikkerhetsgrense: videolengde + 10 s */
+      var NILS_SAFETY_UNKNOWN_MS = 300000;  /* sikkerhetsgrense hvis lengden er ukjent: 5 min */
       var nilsSoundOn = false;
+      var nilsCurrent = null;               /* videoen som vises nå (fra NILS_VIDEOS) */
+      var nilsAppearanceActive = false;     /* Nils-kortet er framme (denne visningen) */
+      var nilsAdvanceTimer = null;
+      var nilsEndedHandled = false;
+      var nilsShownAt = 0;
+      var nilsHealthy = false;              /* videoen har tegnet bilder i denne visningen */
+      var nilsFallbackScheduled = false;    /* 60 s-reservetid er satt for denne visningen */
+
+      function nilsReadIndex() {
+        try {
+          var n = parseInt(localStorage.getItem(NILS_INDEX_KEY), 10);
+          if (isNaN(n) || n < 0) return 0;
+          return n % Math.max(1, NILS_VIDEOS.length);
+        } catch (e) { return 0; }
+      }
+      function nilsWriteIndex(n) {
+        try { localStorage.setItem(NILS_INDEX_KEY, String(n % Math.max(1, NILS_VIDEOS.length))); } catch (e) {}
+      }
+
+      /* Velg neste video i lista og gjør den klar (fra start). Kalles når kortet kommer fram. */
+      function nilsPickNextVideo() {
+        var v = document.getElementById("nilsVideo");
+        if (!NILS_VIDEOS.length) return;
+        var i = nilsReadIndex();
+        var item = NILS_VIDEOS[i] || NILS_VIDEOS[0];
+        nilsWriteIndex(i + 1);
+        nilsCurrent = item;
+        if (!v) return;
+        try {
+          if (v.getAttribute("src") !== item.src) {
+            v.setAttribute("src", item.src);
+            v.removeAttribute("loop");
+            v.loop = false;
+          }
+          if (item.poster) {
+            v.setAttribute("poster", item.poster);
+            var img = document.getElementById("nilsPoster");
+            if (img && img.getAttribute("src") !== item.poster) img.setAttribute("src", item.poster);
+          }
+          var cap = document.getElementById("nilsCaptionText");
+          if (cap && item.title) cap.textContent = item.title;
+          v.loop = false;
+          try { v.currentTime = 0; } catch (e1) {}
+        } catch (e) {}
+      }
 
       function isNilsCard(el) {
         return el && el.id === "card-nils";
@@ -2258,6 +2333,12 @@
         nilsFrameSeen = true;
         nilsFrameStamp = Date.now();
         setNilsFallback(false);
+        /* Videoen viser bilder: vent til den er ferdig (sikkerhetsgrense lengde + 10 s). */
+        if (!nilsHealthy && nilsAppearanceActive) {
+          nilsHealthy = true;
+          nilsFallbackScheduled = false;
+          scheduleNilsAdvance("playing");
+        }
       }
 
       function nilsTryPlay(reload) {
@@ -2285,6 +2366,10 @@
         }
         /* Ingen nye bilder: vis stillbildet og prøv å starte videoen på nytt. */
         setNilsFallback(true);
+        if (!nilsFallbackScheduled) {
+          nilsFallbackScheduled = true;
+          scheduleNilsAdvance("fallback");
+        }
         nilsTries++;
         nilsTryPlay(nilsTries % 2 === 0 || v.error || v.readyState === 0);
         nilsWatchTimer = setTimeout(nilsWatch, 3000);
@@ -2302,19 +2387,79 @@
         if (nilsRetryTimer) { clearTimeout(nilsRetryTimer); nilsRetryTimer = null; }
       }
 
+      function clearNilsAdvance() {
+        if (nilsAdvanceTimer) { clearTimeout(nilsAdvanceTimer); nilsAdvanceTimer = null; }
+      }
+
+      /* Tid til sikkerhetsgrensen: videolengde + 10 s, ellers 5 min hvis lengden er ukjent. */
+      function nilsSafetyMs() {
+        var v = document.getElementById("nilsVideo");
+        var d = v ? v.duration : NaN;
+        if (typeof d === "number" && isFinite(d) && d > 0) return Math.round(d * 1000) + NILS_SAFETY_EXTRA_MS;
+        return NILS_SAFETY_UNKNOWN_MS;
+      }
+
+      /* Planlegg når Nils-kortet skal gå videre.
+         - Videoen spiller (bilder kommer): vent til «ended», med sikkerhetsgrense lengde + 10 s.
+         - Stillbilde/feil: vanlig 60 s korttid, så rotasjonen aldri står fast. */
+      function scheduleNilsAdvance(reason) {
+        clearNilsAdvance();
+        if (!nilsAppearanceActive || cards.length < 2) return;
+        var elapsed = Date.now() - nilsShownAt;
+        var ms;
+        if (nilsHealthy && reason !== "fallback") {
+          ms = nilsSafetyMs() - elapsed;
+        } else if (reason === "fallback") {
+          /* Stillbilde: vanlig 60 s korttid regnet fra kortet kom fram (aldri kortere enn 5 s igjen). */
+          ms = Math.max(5000, NILS_FALLBACK_DWELL_MS - elapsed);
+        } else {
+          ms = NILS_SAFETY_UNKNOWN_MS;
+        }
+        if (ms < 1000) ms = 1000;
+        nilsAdvanceTimer = setTimeout(function () {
+          nilsAdvanceTimer = null;
+          advanceFromNils("timer");
+        }, ms);
+      }
+
+      function advanceFromNils(why) {
+        if (!nilsAppearanceActive) return;
+        if (!isNilsCard(cards[cardIndex])) { nilsAppearanceActive = false; return; }
+        nilsAppearanceActive = false;
+        clearNilsAdvance();
+        /* Videoen er ferdig: slå av Nils-lyd hvis den var på, ellers ville rotasjonen stå
+           (scheduleNextCard venter mens nilsSoundOn) og bakgrunnsmusikken forbli dempet. */
+        if (nilsSoundOn) setNilsSound(false);
+        if (cards.length < 2) return;
+        showCard((cardIndex + 1) % cards.length);
+        scheduleNextCard();
+      }
+
+      function onNilsEnded() {
+        if (!nilsAppearanceActive || nilsEndedHandled) return;
+        nilsEndedHandled = true;
+        advanceFromNils("ended");
+      }
+
       function playNilsCard() {
         var v = document.getElementById("nilsVideo");
         if (!v) return;
         yieldVaken();
-        startNilsWatch();
-        if (!nilsSoundOn) {
-          if (v.getAttribute("src") !== NILS_MUTED_SRC) v.src = NILS_MUTED_SRC;
-          v.muted = true;
-        } else {
-          v.muted = false;
+        /* Ny visning av kortet: neste video i lista, fra begynnelsen, uten loop. */
+        if (!nilsAppearanceActive) {
+          nilsAppearanceActive = true;
+          nilsEndedHandled = false;
+          nilsHealthy = false;
+          nilsFallbackScheduled = false;
+          nilsShownAt = Date.now();
+          nilsPickNextVideo();
         }
+        startNilsWatch();
+        v.loop = false;
+        v.muted = !nilsSoundOn;
         var p = v.play();
         if (p && p.catch) p.catch(function () {});
+        scheduleNilsAdvance("start");
       }
 
       function pauseNilsIfQuiet() {
@@ -2325,10 +2470,10 @@
       function setNilsSound(on) {
         var v = document.getElementById("nilsVideo");
         if (!v) return;
-        var t = v.currentTime || 0;
         nilsSoundOn = !!on;
         var hint = document.getElementById("nilsHint");
         if (hint) hint.textContent = nilsSoundOn ? "Trykk OK for å dempe" : "Trykk OK for lyd";
+        /* Samme fil brukes med og uten lyd – bare video.muted endres, så videoen ikke starter på nytt. */
         if (nilsSoundOn) {
           if (isQuietHours(now())) grantQuietOverride();
           if (cardTimer) { clearTimeout(cardTimer); cardTimer = null; }
@@ -2336,22 +2481,14 @@
             var idx = nilsIndex();
             if (idx >= 0) showCard(idx);
           }
-          v.src = NILS_SOUND_SRC;
           v.muted = false;
-          v.onloadeddata = function () {
-            try { v.currentTime = t; } catch (e) {}
-            var p = v.play();
-            if (p && p.catch) p.catch(function () {});
-          };
+          if (v.paused && !v.ended) {
+            var p1 = v.play();
+            if (p1 && p1.catch) p1.catch(function () {});
+          }
         } else {
-          v.src = NILS_MUTED_SRC;
           v.muted = true;
-          v.onloadeddata = function () {
-            try { v.currentTime = t; } catch (e) {}
-            var p = v.play();
-            if (p && p.catch) p.catch(function () {});
-          };
-          if (!cardTimer && cards.length > 1) scheduleNextCard();
+          if (!cardTimer && cards.length > 1 && !isNilsCard(cards[cardIndex])) scheduleNextCard();
         }
         syncBgMusic();
       }
@@ -2382,6 +2519,10 @@
             };
             try { v.requestVideoFrameCallback(onFrame); } catch (e) {}
           }
+          v.addEventListener("ended", function () { onNilsEnded(); }, false);
+          v.addEventListener("loadedmetadata", function () {
+            if (nilsAppearanceActive && nilsAdvanceTimer) scheduleNilsAdvance("meta");
+          }, false);
           v.addEventListener("timeupdate", function () {
             if (!v.paused && v.readyState >= 2) nilsMarkFrame();
             document.documentElement.setAttribute("data-nils-playing", v.paused ? "0" : "1");
@@ -2595,6 +2736,8 @@
         renderDots();
         if (isNilsCard(cards[i])) playNilsCard();
         else {
+          nilsAppearanceActive = false;
+          clearNilsAdvance();
           if (nilsSoundOn && isQuietHours(now())) setNilsSound(false);
           pauseNilsIfQuiet();
           stopNilsWatch();
@@ -3840,6 +3983,7 @@
 
       function scheduleNextCard() {
         if (cardTimer) { clearTimeout(cardTimer); cardTimer = null; }
+        if (isNilsCard(cards[cardIndex])) return; /* Nils-kortet styres av videoens slutt / egen sikkerhetsgrense */
         if (cards.length > 1 && !nilsSoundOn) {
           cardTimer = setTimeout(function () {
             cardTimer = null;

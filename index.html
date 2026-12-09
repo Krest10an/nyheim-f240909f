@@ -684,6 +684,20 @@
       text-transform: uppercase;
       color: var(--cream-dim);
     }
+    /* Usynlig vaken-video: 2 px i hjørnet, nesten gjennomsiktig, ingen klikk. */
+    #vakenVideo {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      width: 2px;
+      height: 2px;
+      opacity: 0.01;
+      pointer-events: none;
+      z-index: 0;
+      border: 0;
+      background: transparent;
+    }
+
     /* Fullskjerm-hint (Samsung Browser på TV): vises bare når siden ikke er i fullskjerm. */
     .fs-hint {
       margin-left: 1.4em;
@@ -4075,6 +4089,87 @@
 
       window.__nyheimFsState = function () {
         return { fullscreen: isFullscreen(), fills: fillsScreen(), webview: isAndroidWebView(), api: apiAvailable(), hintVisible: hint ? !hint.hidden : null };
+      };
+    })();
+  </script>
+
+  <!-- Usynlig «hold skjermen våken»-video: 64x64, 4 s, nesten svart med små endringer per bilde.
+       Ikke display:none – da stopper dekodingen. Skal hindre TVens skjermsparer/innbrenningsvern. -->
+  <video id="vakenVideo" muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1">
+    <source src="media/vaken.mp4" type="video/mp4">
+    <source src="media/vaken.webm" type="video/webm">
+  </video>
+  <script>
+    /* Hold skjermen våken: usynlig video i loop + Screen Wake Lock API der det finnes.
+       Rører ikke bakgrunnsmusikk, Nils-video, stille timer eller lydopplåsing. */
+    (function () {
+      var v = document.getElementById("vakenVideo");
+      var lock = null;
+      var lockPending = false;
+
+      function tryPlay() {
+        if (!v) return;
+        try {
+          v.muted = true;
+          v.defaultMuted = true;
+          if (!v.paused && !v.ended) return;
+          var p = v.play();
+          if (p && typeof p.catch === "function") p.catch(function () {});
+        } catch (e) { /* stille */ }
+      }
+
+      function requestLock() {
+        try {
+          if (!navigator.wakeLock || typeof navigator.wakeLock.request !== "function") return;
+          if (lock && !lock.released) return;
+          if (lockPending) return;
+          if (document.visibilityState === "hidden") return;
+          lockPending = true;
+          var p = navigator.wakeLock.request("screen");
+          if (p && typeof p.then === "function") {
+            p.then(function (l) {
+              lockPending = false;
+              lock = l;
+              try {
+                l.addEventListener("release", function () { lock = null; });
+              } catch (e) {}
+            }, function () { lockPending = false; });
+          } else {
+            lockPending = false;
+          }
+        } catch (e) { lockPending = false; }
+      }
+
+      function keepAwake() { tryPlay(); requestLock(); }
+
+      var cap = true;
+      document.addEventListener("keydown", keepAwake, cap);
+      document.addEventListener("pointerdown", keepAwake, cap);
+      document.addEventListener("touchstart", keepAwake, cap);
+      document.addEventListener("mousedown", keepAwake, cap);
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState !== "hidden") keepAwake();
+      }, false);
+      window.addEventListener("pageshow", keepAwake, false);
+      if (v) {
+        v.addEventListener("pause", function () { setTimeout(tryPlay, 1000); }, false);
+        v.addEventListener("stalled", function () { setTimeout(tryPlay, 1000); }, false);
+      }
+      setInterval(function () {
+        tryPlay();
+        requestLock();
+      }, 120000);
+
+      if (document.readyState === "complete") keepAwake();
+      else window.addEventListener("load", keepAwake, false);
+      keepAwake();
+
+      window.__nyheimAwakeState = function () {
+        return {
+          video: v ? { paused: v.paused, t: v.currentTime, muted: v.muted, loop: v.loop, src: v.currentSrc, w: v.videoWidth, h: v.videoHeight, ready: v.readyState } : null,
+          wakeLockApi: !!(navigator.wakeLock && navigator.wakeLock.request),
+          wakeLockHeld: !!(lock && !lock.released)
+        };
       };
     })();
   </script>

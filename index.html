@@ -684,6 +684,14 @@
       text-transform: uppercase;
       color: var(--cream-dim);
     }
+    /* Fullskjerm-hint (Samsung Browser på TV): vises bare når siden ikke er i fullskjerm. */
+    .fs-hint {
+      margin-left: 1.4em;
+      opacity: 0.6;
+      white-space: nowrap;
+    }
+    .fs-hint[hidden] { display: none !important; }
+
     .bg-hint {
       font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       font-size: 1.05em;
@@ -1688,7 +1696,7 @@
           </div>
           <div class="bg-hint" id="bgHint" data-bg="idle" title="Bakgrunnsmusikk starter ved første trykk" role="button" aria-label="Bakgrunnsmusikk">🔈</div>
         </div>
-        <div class="foot-note">Hotell Nyheim · Concierge Buddy er i tjeneste</div>
+        <div class="foot-note">Hotell Nyheim · Concierge Buddy er i tjeneste<span class="fs-hint" id="fsHint" hidden aria-hidden="true"> · Trykk OK for fullskjerm</span></div>
       </footer>
       <aside id="weather" hidden>
         <div class="wx-days">
@@ -3904,6 +3912,170 @@
       setupDemoBar();
       setupVits();
       setupHint();
+    })();
+  </script>
+
+  <script>
+    /* Fullskjerm via Fullscreen API – for Samsung Browser på TV, der adressefelt/faner ikke kan skjules.
+       - Første brukerbevegelse (tast, klikk, berøring) ber om fullskjerm på <html>.
+       - Er vi ikke i fullskjerm senere (f.eks. etter Tilbake-tasten), prøver neste bevegelse igjen.
+       - OK/Enter som ber om fullskjerm stoppes (capture), slik at den ikke også gjør noe annet
+         (f.eks. vise hint-svaret). Andre taster og berøring går videre som før.
+       - Hint «Trykk OK for fullskjerm» vises bare når vi ikke er i fullskjerm og ikke kjører i
+         Android-WebView-appen eller Linux-kiosken (Chromium --kiosk er allerede fullskjerm). */
+    (function () {
+      var doc = document;
+      var root = doc.documentElement;
+      var hint = doc.getElementById("fsHint");
+      var swallowGuard = null;
+      var swallowAt = 0;
+      var okConsumed = false;   /* OK/Enter er allerede brukt én gang til å be om fullskjerm siden sist vi var i fullskjerm */
+      var pendingOk = null;     /* OK-tast som ble svelget mens forespørselen venter på svar */
+      var pendingOkAt = 0;
+
+      function fsElement() {
+        return doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement || null;
+      }
+      function apiAvailable() {
+        return !!(root.requestFullscreen || root.webkitRequestFullscreen || root.webkitRequestFullScreen || root.mozRequestFullScreen || root.msRequestFullscreen);
+      }
+      function displayModeFullscreen() {
+        try { return !!(window.matchMedia && window.matchMedia("(display-mode: fullscreen)").matches); } catch (e) { return false; }
+      }
+      function fillsScreen() {
+        try {
+          var h = window.innerHeight || 0, sh = (window.screen && window.screen.height) || 0;
+          return sh > 0 && h >= sh - 2;
+        } catch (e) { return false; }
+      }
+      function isAndroidWebView() {
+        try {
+          var ua = navigator.userAgent || "";
+          return /Android/i.test(ua) && (/;\s*wv\)/i.test(ua) || /HotellNyheim/i.test(ua));
+        } catch (e) { return false; }
+      }
+      function isFullscreen() {
+        return !!fsElement() || displayModeFullscreen();
+      }
+      function onFsChange() {
+        if (fsElement()) {
+          okConsumed = false;
+          pendingOk = null;
+        }
+        updateHint();
+      }
+
+      /* Nettleseren avslo fullskjerm: gi den svelgede OK-en videre som et nytt tastetrykk,
+         slik at f.eks. hint-svaret fortsatt vises. */
+      function replayPendingOk() {
+        var src = pendingOk;
+        pendingOk = null;
+        if (!src) return;
+        if (Date.now() - pendingOkAt > 3000) return;
+        okConsumed = true;
+        try {
+          var init = { key: src.key || "Enter", code: src.code || "Enter", bubbles: true, cancelable: true };
+          var ev = new KeyboardEvent("keydown", init);
+          var c = keyCode(src);
+          try {
+            Object.defineProperty(ev, "keyCode", { get: function () { return c || 13; } });
+            Object.defineProperty(ev, "which", { get: function () { return c || 13; } });
+          } catch (e0) {}
+          ev.__nyheimReplay = true;
+          doc.dispatchEvent(ev);
+        } catch (e) { /* stille */ }
+      }
+
+      function updateHint() {
+        if (!hint) return;
+        var show = apiAvailable() && !isFullscreen() && !fillsScreen() && !isAndroidWebView();
+        hint.hidden = !show;
+      }
+
+      /* Returnerer true hvis forespørselen ble sendt uten synkron feil. */
+      function requestFs() {
+        var fn = root.requestFullscreen || root.webkitRequestFullscreen || root.webkitRequestFullScreen || root.mozRequestFullScreen || root.msRequestFullscreen;
+        if (typeof fn !== "function") return false;
+        try {
+          var ret;
+          try {
+            ret = fn.call(root, { navigationUI: "hide" });
+          } catch (e1) {
+            /* Eldre prefiks-varianter (f.eks. WebKit) godtar ikke options. */
+            ret = fn.call(root);
+          }
+          if (ret && typeof ret.then === "function") {
+            ret.then(function () { pendingOk = null; onFsChange(); }, function () { replayPendingOk(); updateHint(); });
+          }
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function keyCode(e) { return e.keyCode || e.which || 0; }
+      function isOkKey(e) {
+        var k = e.key || "";
+        var c = keyCode(e);
+        return k === "Enter" || k === "OK" || c === 13 || c === 23;
+      }
+      /* Taster som går ut av fullskjerm skal ikke selv be om fullskjerm igjen. */
+      function isExitKey(e) {
+        var k = e.key || "";
+        var c = keyCode(e);
+        return k === "Escape" || k === "Esc" || k === "XF86Back" || k === "BrowserBack" || c === 27 || c === 10009 || c === 166;
+      }
+
+      function onGesture(e) {
+        try {
+          if (e.__nyheimReplay) return;
+          if (isFullscreen()) { updateHint(); return; }
+          /* Allerede skjermfyllende uten API-fullskjerm = kiosk/WebView: ikke rør noe. */
+          if (fillsScreen() || isAndroidWebView()) { updateHint(); return; }
+          if (e.type === "keydown" && isExitKey(e)) return;
+          var sent = requestFs();
+          if (sent && e.type === "keydown" && isOkKey(e) && !e.repeat && !e.__nyheimReplay && !okConsumed) {
+            if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+            if (e.preventDefault) e.preventDefault();
+            okConsumed = true;
+            swallowGuard = e;
+            swallowAt = Date.now();
+            pendingOk = e;
+            pendingOkAt = Date.now();
+            /* Lyden skal fortsatt låses opp av denne tasten (samme brukerbevegelse). */
+            try { if (window.__nyheimUnlockBg) window.__nyheimUnlockBg(); } catch (e2) {}
+          }
+        } catch (err) { /* stille */ }
+      }
+
+      /* Svelget OK: hindre også tilhørende keypress/keyup i å nå andre lyttere. */
+      function guardFollowUp(e) {
+        if (!swallowGuard) return;
+        if (Date.now() - swallowAt > 1500) { swallowGuard = null; return; }
+        if (isOkKey(e)) {
+          if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+          if (e.preventDefault) e.preventDefault();
+          if (e.type === "keyup") swallowGuard = null;
+        }
+      }
+
+      var cap = true;
+      doc.addEventListener("keydown", onGesture, cap);
+      doc.addEventListener("pointerdown", onGesture, cap);
+      doc.addEventListener("touchstart", onGesture, cap);
+      doc.addEventListener("mousedown", onGesture, cap);
+      doc.addEventListener("keypress", guardFollowUp, cap);
+      doc.addEventListener("keyup", guardFollowUp, cap);
+      var fsEvents = ["fullscreenchange", "webkitfullscreenchange", "mozfullscreenchange", "MSFullscreenChange"];
+      for (var fi = 0; fi < fsEvents.length; fi++) doc.addEventListener(fsEvents[fi], onFsChange, false);
+      window.addEventListener("resize", updateHint, false);
+      window.addEventListener("load", updateHint, false);
+      updateHint();
+      setTimeout(updateHint, 800);
+
+      window.__nyheimFsState = function () {
+        return { fullscreen: isFullscreen(), fills: fillsScreen(), webview: isAndroidWebView(), api: apiAvailable(), hintVisible: hint ? !hint.hidden : null };
+      };
     })();
   </script>
 </body>

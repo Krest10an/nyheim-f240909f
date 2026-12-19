@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="color-scheme" content="dark">
+  <!-- Bump nyheim-version ved hver publisering, så TV-en laster ny index.html. -->
+  <meta name="nyheim-version" content="2026-12-19.2">
   <title>Hotell Nyheim – Julen 2026</title>
   <!--
     OLED-vern for Samsung S85H:
@@ -513,7 +515,10 @@
     }
 
     .monogram {
+      position: absolute;
+      left: 1.4vw;
       top: 50%;
+      z-index: 0;
       font-size: 13em;
       line-height: 1;
       letter-spacing: -0.06em;
@@ -549,10 +554,12 @@
       font-weight: 400;
       color: var(--cream);
       text-shadow: 0 0.15vh 1vh rgba(0, 0, 0, 0.5);
-      max-width: 78%;
+      max-width: 92%;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
     }
     .dish.is-short { font-size: 4.8em; }
-    /* Før julaften tar nedtellingen plass: korte retter i vanlig størrelse så vertshus-linja ikke klippes */
+    /* Før julaften tar nedtellingen plass: korte retter i vanlig størrelse så vertshus-linja får luft */
     body.is-before-jul .dish.is-short { font-size: 3.35em; }
     .dish-rule {
       width: 8vw;
@@ -564,8 +571,12 @@
       margin-top: 2.6vh;
       display: flex;
       flex-wrap: wrap;
-      gap: 2.8vw;
-      align-items: flex-end;
+      gap: 1.6vh 2.8vw;
+      align-items: flex-start;
+    }
+    .house-row > div {
+      min-width: 0;
+      max-width: 100%;
     }
     .meta-label {
       font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -580,7 +591,39 @@
       font-size: 1.5em;
       color: var(--gold-soft);
       line-height: 1.25;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
     }
+    /* HN-vannmerket skal ligge bak teksten og aldri ta plass i kortets flyt. */
+    #card-dinner {
+      justify-content: center;
+      padding-bottom: 4.2vh;
+    }
+    #card-dinner > :not(.monogram) {
+      position: relative;
+      z-index: 1;
+      max-width: 100%;
+    }
+    #card-dinner .dish { max-width: 100%; }
+    .frame.layout-2 #card-dinner,
+    .frame.layout-3 #card-dinner {
+      padding: 3.2vh 2.4vw 3.4vh 2.6vw;
+    }
+    .frame.layout-2 #card-dinner .dish,
+    .frame.layout-3 #card-dinner .dish { font-size: 2.7em; }
+    .frame.layout-2 #card-dinner .dish.is-short,
+    .frame.layout-3 #card-dinner .dish.is-short { font-size: 3.5em; }
+    body.is-before-jul .frame.layout-2 #card-dinner .dish.is-short,
+    body.is-before-jul .frame.layout-3 #card-dinner .dish.is-short { font-size: 2.7em; }
+    .frame.layout-2 #card-dinner .house-row,
+    .frame.layout-3 #card-dinner .house-row {
+      gap: 1.4vh 1.8vw;
+      margin-top: 2.2vh;
+    }
+    .frame.layout-2 #card-dinner .meta-value,
+    .frame.layout-3 #card-dinner .meta-value { font-size: 1.28em; }
+    .frame.layout-2 .monogram,
+    .frame.layout-3 .monogram { font-size: 10em; left: 1vw; }
     .fact {
       font-size: 2.05em;
       line-height: 1.35;
@@ -4948,6 +4991,205 @@
           otherBusy: otherVideoBusy()
         };
       };
+    })();
+  </script>
+
+  <script>
+    /* Lettvekts versjonssjekk for TV som står på døgnet rundt.
+       Samsung-nettleseren cacher ofte gammel index.html. Hvert 30. minutt
+       (første gang etter 10 minutter) hentes siden på nytt uten cache.
+       Bare når serveren har en annen nyheim-version lastes visningen på nytt,
+       med ?v= og eksisterende parametere som dato/kort bevart. Ved lik versjon
+       eller nettverksfeil skjer ingenting, så musikk og kort ikke avbrytes. */
+    (function () {
+      var FIRST_CHECK_MS = 10 * 60 * 1000;
+      var CHECK_EVERY_MS = 30 * 60 * 1000;
+      var localVersion = "";
+      var fallbackToken = "";
+      var checkBusy = false;
+      var started = false;
+
+      function trimStr(s) {
+        return String(s || "").replace(/^\s+|\s+$/g, "");
+      }
+
+      function readMetaVersion(root) {
+        try {
+          var el = (root || document).querySelector('meta[name="nyheim-version"]');
+          return el ? trimStr(el.getAttribute("content")) : "";
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function readVersionFromHtml(html) {
+        var m;
+        html = String(html || "");
+        m = /<meta\s+[^>]*name\s*=\s*["']nyheim-version["'][^>]*content\s*=\s*["']([^"']+)["']/i.exec(html);
+        if (m) return trimStr(m[1]);
+        m = /<meta\s+[^>]*content\s*=\s*["']([^"']+)["'][^>]*name\s*=\s*["']nyheim-version["']/i.exec(html);
+        if (m) return trimStr(m[1]);
+        return "";
+      }
+
+      function hashText(s) {
+        var h = 2166136261;
+        var i;
+        s = String(s || "");
+        for (i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+        }
+        return (h >>> 0).toString(16);
+      }
+
+      function tokenFrom(version, etag, html) {
+        if (version) return "v:" + version;
+        if (etag) return "e:" + trimStr(etag);
+        if (html) return "h:" + hashText(html);
+        return "";
+      }
+
+      function queryWithout(keys) {
+        var search = window.location.search || "";
+        var parts, i, key, kept = [];
+        if (search.charAt(0) === "?") search = search.slice(1);
+        if (!search) return kept;
+        parts = search.split("&");
+        for (i = 0; i < parts.length; i++) {
+          if (!parts[i]) continue;
+          key = parts[i].split("=")[0];
+          if (keys[key]) continue;
+          kept.push(parts[i]);
+        }
+        return kept;
+      }
+
+      function reloadUrl(newVersion) {
+        var kept = queryWithout({ v: true, _vcheck: true });
+        kept.push("v=" + encodeURIComponent(newVersion || String(Date.now())));
+        return window.location.pathname + "?" + kept.join("&") + (window.location.hash || "");
+      }
+
+      function applyRemote(html, etag) {
+        var remoteVersion = readVersionFromHtml(html);
+        var remoteToken;
+        if (remoteVersion) {
+          if (!localVersion || remoteVersion !== localVersion) {
+            window.location.replace(reloadUrl(remoteVersion));
+          }
+          return;
+        }
+        remoteToken = tokenFrom("", etag, html);
+        if (!remoteToken) return;
+        if (!fallbackToken) {
+          fallbackToken = remoteToken;
+          return;
+        }
+        if (remoteToken !== fallbackToken) {
+          window.location.replace(reloadUrl(remoteToken.replace(/^[eh]:/, "")));
+        }
+      }
+
+      function finishCheck() {
+        checkBusy = false;
+      }
+
+      function requestHtml(url, onOk) {
+        var xhr;
+        try {
+          if (typeof window.fetch === "function") {
+            var req = window.fetch(url, { cache: "no-store", credentials: "omit" });
+            if (req && typeof req.then === "function") {
+              req.then(function (res) {
+                var etag = "";
+                var textReq;
+                if (!res || !res.ok) {
+                  finishCheck();
+                  return;
+                }
+                try {
+                  if (res.headers && typeof res.headers.get === "function") {
+                    etag = res.headers.get("ETag") || res.headers.get("etag") || "";
+                  }
+                } catch (eHead) {}
+                try {
+                  textReq = res.text();
+                } catch (eText) {
+                  finishCheck();
+                  return;
+                }
+                if (textReq && typeof textReq.then === "function") {
+                  textReq.then(function (html) {
+                    try { onOk(html, etag); } catch (eOk) {}
+                    finishCheck();
+                  }, function () { finishCheck(); });
+                } else {
+                  finishCheck();
+                }
+              }, function () { finishCheck(); });
+              return;
+            }
+          }
+        } catch (eFetch) {}
+        try {
+          xhr = new XMLHttpRequest();
+          xhr.open("GET", url, true);
+          try { xhr.setRequestHeader("Cache-Control", "no-cache"); } catch (eHdr) {}
+          xhr.onreadystatechange = function () {
+            var etag = "";
+            try {
+              if (xhr.readyState !== 4) return;
+              if (xhr.status >= 200 && xhr.status < 300) {
+                try { etag = xhr.getResponseHeader("ETag") || ""; } catch (eTag) {}
+                try { onOk(xhr.responseText || "", etag); } catch (eOk2) {}
+              }
+            } catch (eXhr) {}
+            finishCheck();
+          };
+          xhr.onerror = function () { finishCheck(); };
+          xhr.send(null);
+        } catch (eXhrOpen) {
+          finishCheck();
+        }
+      }
+
+      function checkVersion() {
+        var url;
+        if (checkBusy) return;
+        checkBusy = true;
+        try {
+          url = window.location.pathname + "?_vcheck=" + Date.now();
+          requestHtml(url, applyRemote);
+        } catch (e) {
+          finishCheck();
+        }
+      }
+
+      function startVersionWatch() {
+        if (started) return;
+        started = true;
+        try {
+          localVersion = readMetaVersion(document);
+        } catch (e) {
+          localVersion = "";
+        }
+        setTimeout(function () {
+          checkVersion();
+          setInterval(checkVersion, CHECK_EVERY_MS);
+        }, FIRST_CHECK_MS);
+      }
+
+      window.__nyheimVersionCheck = {
+        current: function () { return localVersion || fallbackToken; },
+        checkNow: checkVersion,
+        reloadUrl: reloadUrl,
+        firstCheckMs: FIRST_CHECK_MS,
+        intervalMs: CHECK_EVERY_MS
+      };
+
+      if (document.readyState === "complete" || document.readyState === "interactive") startVersionWatch();
+      else document.addEventListener("DOMContentLoaded", startVersionWatch, false);
     })();
   </script>
 </body>

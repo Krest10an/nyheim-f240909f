@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="color-scheme" content="dark">
   <!-- Bump nyheim-version ved hver publisering, så TV-en laster ny index.html. -->
-  <meta name="nyheim-version" content="2026-12-19.3">
+  <meta name="nyheim-version" content="2026-12-19.4">
   <title>Hotell Nyheim – Julen 2026</title>
   <!--
     OLED-vern for Samsung S85H:
@@ -757,13 +757,13 @@
       text-transform: uppercase;
       color: var(--cream-dim);
     }
-    /* Usynlig vaken-video: 2 px i hjørnet, nesten gjennomsiktig, ingen klikk. */
+    /* Usynlig vaken-video: 64 px i hjørnet (matcher media/vaken.mp4), nesten gjennomsiktig, ingen klikk. */
     #vakenVideo {
       position: fixed;
       right: 0;
       bottom: 0;
-      width: 2px;
-      height: 2px;
+      width: 64px;
+      height: 64px;
       opacity: 0.01;
       pointer-events: none;
       z-index: 0;
@@ -4534,51 +4534,23 @@
 
   <!-- Usynlig «hold skjermen våken»-video: 64x64, 4 s, nesten svart med små endringer per bilde.
        Ikke display:none – da stopper dekodingen. Skal hindre TVens skjermsparer/innbrenningsvern. -->
-  <video id="vakenVideo" muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1">
+  <video id="vakenVideo" muted loop autoplay playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1">
     <source src="media/vaken.mp4" type="video/mp4">
     <source src="media/vaken.webm" type="video/webm">
   </video>
   <script>
     /* Hold skjermen våken: usynlig video i loop + Screen Wake Lock API der det finnes.
-       Rører ikke bakgrunnsmusikk, Nils-video, stille timer eller lydopplåsing. */
+       Videoen pauses aldri mens infoskjermen står oppe. */
     (function () {
       var v = document.getElementById("vakenVideo");
       var lock = null;
       var lockPending = false;
-      var yielded = false; /* Nils-kortet er framme og skal ha dekoderen */
-
-      /* Samsung Tizen-TV: ofte bare én maskinvaredekoder. Spill aldri vaken-videoen
-         samtidig med en annen video (Nils). En spillende video holder skjermen våken uansett. */
-      function nilsCardShowing() {
-        try {
-          var c = document.getElementById("card-nils");
-          return !!(c && c.classList.contains("is-on"));
-        } catch (e) { return false; }
-      }
-
-      function otherVideoBusy() {
-        if (yielded || nilsCardShowing()) return true;
-        try {
-          var all = document.getElementsByTagName("video");
-          for (var i = 0; i < all.length; i++) {
-            var o = all[i];
-            if (o === v) continue;
-            if (!o.paused && !o.ended) return true;
-          }
-        } catch (e) {}
-        return false;
-      }
-
-      function pauseVaken() {
-        try { if (v && !v.paused) v.pause(); } catch (e) {}
-      }
 
       function tryPlay() {
         if (!v) return;
         try {
           v.muted = true;
           v.defaultMuted = true;
-          if (otherVideoBusy()) { pauseVaken(); return; }
           if (!v.paused && !v.ended) return;
           var p = v.play();
           if (p && typeof p.catch === "function") p.catch(function () {});
@@ -4618,34 +4590,21 @@
         if (document.visibilityState !== "hidden") keepAwake();
       }, false);
       window.addEventListener("pageshow", keepAwake, false);
-      window.__nyheimVakenYield = function (on) {
-        yielded = !!on;
-        if (yielded) pauseVaken();
-        else setTimeout(tryPlay, 300);
-      };
 
-      /* Følg andre videoer: start/stopp av Nils-videoen styrer vaken-videoen. */
-      try {
-        var vids = document.getElementsByTagName("video");
-        for (var vi = 0; vi < vids.length; vi++) {
-          if (vids[vi] === v) continue;
-          (function (o) {
-            o.addEventListener("play", function () { pauseVaken(); }, false);
-            o.addEventListener("playing", function () { pauseVaken(); }, false);
-            o.addEventListener("pause", function () { setTimeout(tryPlay, 500); }, false);
-            o.addEventListener("ended", function () { setTimeout(tryPlay, 500); }, false);
-          })(vids[vi]);
-        }
-      } catch (e) {}
+      function restartSoon() {
+        setTimeout(keepAwake, 1000);
+      }
 
       if (v) {
-        v.addEventListener("pause", function () { setTimeout(tryPlay, 1000); }, false);
-        v.addEventListener("stalled", function () { setTimeout(tryPlay, 1000); }, false);
+        v.addEventListener("pause", restartSoon, false);
+        v.addEventListener("ended", restartSoon, false);
+        v.addEventListener("stalled", restartSoon, false);
+        v.addEventListener("suspend", restartSoon, false);
       }
       setInterval(function () {
         tryPlay();
         requestLock();
-      }, 120000);
+      }, 30000);
 
       if (document.readyState === "complete") keepAwake();
       else window.addEventListener("load", keepAwake, false);
@@ -4655,9 +4614,7 @@
         return {
           video: v ? { paused: v.paused, t: v.currentTime, muted: v.muted, loop: v.loop, src: v.currentSrc, w: v.videoWidth, h: v.videoHeight, ready: v.readyState } : null,
           wakeLockApi: !!(navigator.wakeLock && navigator.wakeLock.request),
-          wakeLockHeld: !!(lock && !lock.released),
-          yielded: yielded,
-          otherBusy: otherVideoBusy()
+          wakeLockHeld: !!(lock && !lock.released)
         };
       };
     })();

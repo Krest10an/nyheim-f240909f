@@ -552,6 +552,8 @@
       max-width: 78%;
     }
     .dish.is-short { font-size: 4.8em; }
+    /* Før julaften tar nedtellingen plass: korte retter i vanlig størrelse så vertshus-linja ikke klippes */
+    body.is-before-jul .dish.is-short { font-size: 3.35em; }
     .dish-rule {
       width: 8vw;
       height: 1px;
@@ -1024,9 +1026,18 @@
       .spa-caption { margin-top: 0.6vh; }
       .dish { font-size: 2.35em; }
       .dish.is-short { font-size: 3.1em; }
+      body.is-before-jul .dish.is-short { font-size: 2.35em; }
       .fact { font-size: 1.45em; }
       .buddy-text { font-size: 1.3em; }
       .paw { flex-basis: 5.5vw; width: 5.5vw; height: 5.5vw; }
+      #card-ankomst { padding: 1.6vh 2vw 1.4vh 2.2vw; }
+      .ankomst-emblem { flex-basis: 4.4vw; width: 4.4vw; height: 4.4vw; }
+      .ankomst-title { font-size: 1.65em; }
+      .ankomst-lead { font-size: 0.98em; margin-top: 0.4vh; }
+      .ankomst-rule { margin: 1.1vh 0; }
+      .ankomst-tile { padding: 0.9vh 1.1vw; }
+      .ankomst-val { font-size: 1.08em; }
+      .ankomst-note { font-size: 0.85em; }
     }
 
     @media (max-width: 900px) and (orientation: portrait) {
@@ -1428,6 +1439,170 @@
     body.is-thanks #card-vits,
     body.is-thanks #card-hint,
     body.is-thanks #card-nils { display: none; }
+    /* ---- Ankomstvindu (kun 19. desember 2026) ---- */
+    #card-ankomst {
+      padding: 2.8vh 3vw 2.6vh 3.2vw;
+      background:
+        radial-gradient(ellipse 56% 74% at 96% 8%, rgba(30, 56, 40, 0.62), transparent 64%),
+        radial-gradient(ellipse 46% 62% at 6% 96%, rgba(118, 42, 36, 0.34), transparent 60%),
+        linear-gradient(180deg, rgba(58, 22, 26, 0.84) 0%, rgba(14, 10, 10, 0.9) 100%);
+      border-color: rgba(196, 161, 92, 0.46);
+      border-left-color: var(--gold);
+    }
+    .ankomst-sprig {
+      position: absolute;
+      top: 1.4vh;
+      right: 1.8vw;
+      width: 11.5vw;
+      height: auto;
+      pointer-events: none;
+      opacity: 0.28;
+      color: var(--gold);
+      animation: ankomstSprigDrift 68s ease-in-out infinite alternate;
+    }
+    @keyframes ankomstSprigDrift {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      100% { transform: translate(-0.7vw, 0.6vh) rotate(-3deg); }
+    }
+    .ankomst-head {
+      display: flex;
+      align-items: center;
+      gap: 2vw;
+      position: relative;
+      z-index: 1;
+    }
+    .ankomst-emblem {
+      flex: 0 0 5.4vw;
+      width: 5.4vw;
+      height: 5.4vw;
+      border-radius: 50%;
+      border: 1px solid rgba(196, 161, 92, 0.5);
+      background:
+        radial-gradient(circle at 35% 30%, rgba(196, 161, 92, 0.16), transparent 65%),
+        rgba(30, 51, 40, 0.55);
+      color: var(--gold-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0.6vh 1.8vh rgba(0, 0, 0, 0.35);
+      animation: pawSoft 6.5s ease-in-out infinite;
+    }
+    .ankomst-intro {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .ankomst-title {
+      font-size: 2.35em;
+      line-height: 1.12;
+      font-weight: 400;
+      color: var(--cream);
+      text-shadow: 0 0.15vh 1vh rgba(0, 0, 0, 0.5);
+    }
+    .ankomst-lead {
+      margin-top: 0.9vh;
+      font-size: 1.18em;
+      line-height: 1.38;
+      color: var(--gold-soft);
+      max-width: 42em;
+    }
+    .ankomst-rule {
+      width: 100%;
+      height: 1px;
+      margin: 2vh 0 1.8vh;
+      background: linear-gradient(90deg, rgba(196, 161, 92, 0.55) 0%, rgba(196, 161, 92, 0.18) 65%, transparent 100%);
+      position: relative;
+      z-index: 1;
+    }
+    .ankomst-info {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.8vw;
+      position: relative;
+      z-index: 1;
+    }
+    .ankomst-tile {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.1vw;
+      padding: 1.5vh 1.5vw;
+      border: 1px solid rgba(196, 161, 92, 0.28);
+      border-left: 0.18vw solid rgba(196, 161, 92, 0.62);
+      background: linear-gradient(180deg, rgba(21, 38, 29, 0.56) 0%, rgba(16, 10, 11, 0.66) 100%);
+    }
+    .ankomst-tile-ic {
+      flex: 0 0 2.1vw;
+      width: 2.1vw;
+      height: 2.1vw;
+      margin-top: 0.15vh;
+      color: var(--gold);
+      opacity: 0.9;
+    }
+    .ankomst-tile-body {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .ankomst-val {
+      font-size: 1.38em;
+      line-height: 1.24;
+      color: var(--cream);
+    }
+    .ankomst-note {
+      margin-top: 0.45vh;
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.88em;
+      line-height: 1.35;
+      letter-spacing: 0.03em;
+      color: var(--cream-dim);
+    }
+    .frame.layout-2 .ankomst-info,
+    .frame.layout-3 .ankomst-info {
+      grid-template-columns: 1fr;
+      gap: 1.4vh;
+    }
+    @media (max-width: 900px) and (orientation: portrait) {
+      .ankomst-head { flex-direction: column; text-align: center; gap: 1.2vh; }
+      .ankomst-info { grid-template-columns: 1fr; gap: 1.2vh; }
+    }
+
+    .ankomst-drinks { display: flex; flex-wrap: wrap; gap: 0.9vw; margin-top: 1.3vh; }
+    .ankomst-pill { display: inline-flex; align-items: baseline; gap: 0.6em; padding: 0.45vh 1.1vw; border: 1px solid rgba(196, 161, 92, 0.45); background: rgba(30, 51, 40, 0.5); }
+    .ap-name { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 0.82em; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
+    .ap-val { font-size: 1.4em; color: var(--cream); }
+    .ankomst-mood { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5vh 1vw; margin-top: 1.1vh; }
+    .ankomst-mood .meta-label { margin: 0; }
+    .am-tag { font-size: 1.05em; font-style: italic; color: var(--gold-soft); padding: 0.2vh 0.8vw; border-left: 1px solid rgba(196, 161, 92, 0.45); }
+    @media (max-height: 700px) { .ap-val { font-size: 1.1em; } .am-tag { font-size: 0.9em; } }
+
+    /* ---- Live styring fra Nyheim Styring (nils-styring.json → tvSkjerm) ---- */
+    .beskjed {
+      margin-top: 1.2vh;
+      max-width: 62vw;
+      padding: 0.9vh 1.4vw;
+      border-left: 0.35vw solid var(--gold, #d9b25f);
+      background: rgba(217, 178, 95, 0.12);
+      color: var(--gold-soft, #f1dca6);
+      font-size: 1.25em;
+      line-height: 1.3;
+      border-radius: 0 0.6vh 0.6vh 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .beskjed[hidden] { display: none; }
+    .frame.layout-1 .beskjed { margin-left: auto; }
+    #tvPause {
+      position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 9990;
+      background: #04050b; color: #cdbf9a;
+      display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column;
+      -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center;
+      text-align: center; padding: 6vh 8vw;
+    }
+    #tvPause[hidden] { display: none; }
+    #tvPause .tvp-moon { font-size: 9vh; line-height: 1; opacity: 0.85; animation: tvpDrift 90s ease-in-out infinite alternate; }
+    #tvPause .tvp-txt { margin: 3vh 0 0; font-family: Georgia, "Times New Roman", serif; font-size: 4.2vh; line-height: 1.35; max-width: 70vw; animation: tvpDrift 120s ease-in-out infinite alternate-reverse; }
+    #tvPause .tvp-clock { margin-top: 4vh; font-size: 3vh; letter-spacing: 0.2em; opacity: 0.45; }
+    @keyframes tvpDrift { from { transform: translate(-2vw, -1vh); } to { transform: translate(2vw, 1vh); } }
   </style>
 </head>
 <body>
@@ -1453,6 +1628,7 @@
       </symbol>
     </defs>
   </svg>
+  <div id="tvPause" hidden aria-live="polite"><div class="tvp-moon" aria-hidden="true">&#9790;</div><p class="tvp-txt" id="tvPauseTxt"></p><div class="tvp-clock" id="tvPauseClock"></div></div>
   <audio id="bgMusic" loop preload="auto" playsinline>
     <source src="media/bakgrunn-loop.mp3" type="audio/mpeg">
     <source src="media/bakgrunn-loop.ogg" type="audio/ogg">
@@ -1497,6 +1673,7 @@
         <h1>Hotell Nyheim</h1>
         <p class="welcome" id="welcome">Velkommen Tor, Marita og Nils</p>
         <div class="preview-flag" id="previewFlag">Forhåndsvisning · 19. desember</div>
+        <div class="beskjed" id="dagBeskjed" hidden></div>
       </header>
       <div class="clock-block">
         <div class="clock" id="clock">00:00</div>
@@ -1510,6 +1687,76 @@
       </div>
 
       <div class="stage" id="stage">
+        <section class="card" id="card-ankomst" data-card>
+          <svg class="ankomst-sprig" viewBox="0 0 220 120" fill="none" aria-hidden="true">
+            <path d="M210 14C178 24 148 36 116 58" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M192 20l-18-10M176 26l-16-11M160 33l-14-12M145 41l-12-12M130 50l-10-12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M192 20l-8 16M176 26l-7 17M160 33l-5 17M145 41l-3 17M130 50l-1 16" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            <circle cx="182" cy="40" r="5" fill="#7a2a2e" stroke="currentColor" stroke-width="1"/>
+            <circle cx="152" cy="24" r="4" fill="#c4a15c" stroke="currentColor" stroke-width="0.9"/>
+            <path d="M88 22l2.6 7 7 2.6-7 2.6-2.6 7-2.6-7-7-2.6 7-2.6z" fill="currentColor"/>
+            <path d="M196 68l1.8 4.8 4.8 1.8-4.8 1.8-1.8 4.8-1.8-4.8-4.8-1.8 4.8-1.8z" fill="currentColor" opacity="0.8"/>
+            <circle cx="118" cy="18" r="1.8" fill="currentColor" opacity="0.75"/>
+            <circle cx="174" cy="78" r="1.5" fill="currentColor" opacity="0.65"/>
+          </svg>
+          <div class="card-kicker">Velkommen til Hotell Nyheim <span class="occasion">Kun i dag · 19. desember</span></div>
+          <div class="ankomst-head">
+            <div class="ankomst-emblem" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="60%" height="60%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 19h28l-3 11.5c-1.8 6.5-6.2 9.5-11 9.5s-9.2-3-11-9.5L18 19z"/>
+                <path d="M21 25.5h22"/>
+                <path d="M32 40v13"/>
+                <path d="M23 53h18"/>
+                <path d="M47 9l1.5 3.8L52.3 14.3l-3.8 1.5L47 19.6l-1.5-3.8-3.8-1.5 3.8-1.5z" fill="currentColor" stroke="none"/>
+                <circle cx="18" cy="11.5" r="1.5" fill="currentColor" stroke="none"/>
+                <circle cx="30" cy="12.5" r="1.1" fill="currentColor" stroke="none"/>
+              </svg>
+            </div>
+            <div class="ankomst-intro">
+              <h2 class="ankomst-title">Velkomstdrink står klar ved ankomst</h2>
+              <div class="ankomst-drinks">
+                <span class="ankomst-pill"><span class="ap-name">Tor</span><span class="ap-val">Vann</span></span>
+                <span class="ankomst-pill"><span class="ap-name">Marita</span><span class="ap-val">Pepsi</span></span>
+                <span class="ankomst-pill"><span class="ap-name">Nils</span><span class="ap-val">Julebrus</span></span>
+              </div>
+              <div class="ankomst-mood"><span class="meta-label">Valgt ved innsjekk</span><span class="am-tag">Rom · Perfekt julelunk</span><span class="am-tag">Musikk · På full julestemning</span></div>
+            </div>
+          </div>
+          <div class="ankomst-rule"></div>
+          <div class="ankomst-info">
+            <div class="ankomst-tile">
+              <div class="ankomst-tile-ic" aria-hidden="true">
+                <svg viewBox="0 0 36 36" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 20h24v3a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6v-3z"/>
+                  <path d="M10 20V11a4 4 0 0 1 8 0v1"/>
+                  <path d="M10 29l-1.5 2.5M26 29l1.5 2.5"/>
+                  <path d="M26 8l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="currentColor" stroke="none"/>
+                </svg>
+              </div>
+              <div class="ankomst-tile-body">
+                <div class="meta-label">Praktisk · Bad</div>
+                <div class="ankomst-val">Bad i 1. etasje og 2. etasje</div>
+                <div class="ankomst-note">Begge badene står klare til bruk under hele oppholdet.</div>
+              </div>
+            </div>
+            <div class="ankomst-tile">
+              <div class="ankomst-tile-ic" aria-hidden="true">
+                <svg viewBox="0 0 36 36" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="7" y="10" width="22" height="6" rx="2.5"/>
+                  <rect x="7" y="16" width="22" height="6" rx="2.5"/>
+                  <rect x="7" y="22" width="22" height="6" rx="2.5"/>
+                  <path d="M12 13h12M12 19h12M12 25h12" opacity="0.55"/>
+                </svg>
+              </div>
+              <div class="ankomst-tile-body">
+                <div class="meta-label">Praktisk · Håndklær</div>
+                <div class="ankomst-val">Håndklær ligger fremme, klare til bruk</div>
+                <div class="ankomst-note">Bare å pakke ut, finne seg godt til rette og senke skuldrene.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section class="card is-on" id="card-dinner" data-card>
           <div class="monogram" aria-hidden="true">HN</div>
           <div class="card-kicker">Kveldens restaurant <span class="occasion" id="occasion" hidden></span></div>
@@ -1799,19 +2046,19 @@
       };
 
       var MENU = {
-        "2026-12-19": OVERASKELSE,
-        "2026-12-20": OVERASKELSE,
+        "2026-12-19": { dish: "BK ?", house: "nyheimen", occasion: "" },
+        "2026-12-20": { dish: "Gammelsteik", house: "gammelheim", occasion: "Søndagsmiddag" },
         "2026-12-21": OVERASKELSE,
-        "2026-12-22": { dish: "Hemmelig", house: "kongen", occasion: "" },
+        "2026-12-22": { dish: "Hemmelig 🫣", house: "kongen", occasion: "" },
         "2026-12-23": { dish: "Lutefisk og helsprø fiskeburger", house: "gammelheim", occasion: "Lille julaften" },
         "2026-12-24": { dish: "Pinnekjøtt / saltkjøtt / pølse", house: "gammelheim", occasion: "Julaften" },
-        "2026-12-25": { dish: "Fiskesuppe med focaccia", house: "gammelheim", occasion: "Første juledag" },
-        "2026-12-26": { dish: "Ribbe, servert av Kristian og Buddy", house: "nyheimen", occasion: "Annen juledag" },
-        "2026-12-27": { dish: "Risgrøt / smørgrøt med spekemat", house: "gammelheim", occasion: "" },
+        "2026-12-25": { dish: "🐟 Fiskesuppe med focaccia", house: "gammelheim", occasion: "Første juledag" },
+        "2026-12-26": { dish: "🐽 Ribbe, servert av Kristian og Buddy", house: "nyheimen", occasion: "Annen juledag" },
+        "2026-12-27": { dish: "🍽 Risgrøt / smørgrøt med spekemat", house: "gammelheim", occasion: "" },
         "2026-12-28": { dish: "Restefest", house: "gammelheim", occasion: "" },
-        "2026-12-29": { dish: "Taco", house: "kongen", occasion: "" },
-        "2026-12-30": { dish: "Fiskekaker med råkost", house: "nyheimen", occasion: "" },
-        "2026-12-31": { dish: "Kalkun", house: "gammelheim", occasion: "Nyttårsaften" },
+        "2026-12-29": { dish: "🌮 Taco", house: "kongen", occasion: "" },
+        "2026-12-30": { dish: "🐟 Fiskekaker med råkost", house: "nyheimen", occasion: "" },
+        "2026-12-31": { dish: "🦃 Kalkun", house: "gammelheim", occasion: "✨️Nyttår" },
         "2027-01-01": Object.assign({}, OVERASKELSE, { occasion: "Nyttårsdag" }),
         "2027-01-02": OVERASKELSE
       };
@@ -1947,12 +2194,225 @@
       var layoutTimer = null;
       var LAYOUTS = 4;
 
+      /* =====================================================================
+         LIVE STYRING FRA «NYHEIM STYRING» (Android-appen) – nils-styring.json
+         ---------------------------------------------------------------------
+         TV-siden henter styringsfila ca. hvert minutt og bruker:
+           meny{dato:{rett,hus,anledning}}  → middagskortet (samme meny som Nils-appen)
+           tvSkjerm{velkomstTekst, dagensBeskjed, kortSek (15–180), skjulteKort[],
+                    musikkAv, pauseModus, pauseTekst}
+         Alt har trygge standardverdier: uten fil/nett oppfører siden seg som før.
+         KILDE (CORS!): nettleseren kan IKKE hente Google Disk-lenken direkte
+         (drive.google.com/uc … har ingen CORS-header). Derfor brukes en adresse som
+         svarer med JSON (fetch) eller JSONP (?callback=): Google Apps Script-web-app
+         (engangsoppsett, se styring/README.md), eller en egen styring.json.
+         Adressen settes én gang på TV-en med  …/?styring=https://script.google.com/macros/s/…/exec
+         (lagres i localStorage; ?styring=av fjerner), eller i STYRING_URL_DEFAULT under.
+         ===================================================================== */
+      var STYRING_URL_DEFAULT = "";
+      var STYRING_POLL_MS = 60000;
+      var STYRING_CACHE_KEY = "nyheim-styring-cache-v1";
+      var STYRING_URL_KEY = "nyheim-styring-url";
+      var TV_CARD_IDS = ["ankomst", "dinner", "fact", "buddy", "spa", "welcome", "nisse", "hint", "vits", "nils"];
+      var HOUSE_BY_NAME = { "gammelheim": "gammelheim", "kongen på haugen": "kongen", "kongen paa haugen": "kongen", "kongen": "kongen", "nyheimen": "nyheimen" };
+      var BASE_MENU = JSON.parse(JSON.stringify(MENU));
+      var tv = { kortSek: 40, skjulte: [], musikkAv: false, pause: false, pauseTekst: "", velkomst: "", beskjed: "" };
+      var tvCardSig = "";
+      var menuSig = "";
+      var styringTimer = null;
+      var styringBusy = false;
+
+      function styringUrl() {
+        var url = "";
+        try {
+          var q = /(?:\?|&)styring=([^&]*)/.exec(window.location.search || "");
+          if (q) {
+            var v = decodeURIComponent(q[1]);
+            if (v === "av" || v === "") localStorage.removeItem(STYRING_URL_KEY);
+            else if (/^https:\/\//i.test(v)) localStorage.setItem(STYRING_URL_KEY, v);
+          }
+          url = localStorage.getItem(STYRING_URL_KEY) || "";
+        } catch (e) {}
+        if (!url) url = STYRING_URL_DEFAULT;
+        return /^https:\/\//i.test(url) ? url : "";
+      }
+
+      function tvStr(v, max) {
+        return typeof v === "string" ? v.replace(/^\s+|\s+$/g, "").slice(0, max) : "";
+      }
+
+      function tvFromCfg(o) {
+        var out = { kortSek: 40, skjulte: [], musikkAv: false, pause: false, pauseTekst: "", velkomst: "", beskjed: "" };
+        if (!o || typeof o !== "object" || o instanceof Array) return out;
+        var ks = typeof o.kortSek === "number" ? o.kortSek : parseFloat(String(o.kortSek).replace(",", "."));
+        if (ks === ks && isFinite(ks)) out.kortSek = Math.min(180, Math.max(15, Math.round(ks)));
+        var given = (o.skjulteKort instanceof Array ? o.skjulteKort : []).map(function (x) { return String(x).toLowerCase().replace(/^\s+|\s+$/g, "").replace(/^card-/, ""); });
+        for (var i = 0; i < TV_CARD_IDS.length; i++) if (given.indexOf(TV_CARD_IDS[i]) >= 0) out.skjulte.push(TV_CARD_IDS[i]);
+        out.musikkAv = o.musikkAv === true;
+        out.pause = o.pauseModus === true;
+        out.pauseTekst = tvStr(o.pauseTekst, 160);
+        out.velkomst = tvStr(o.velkomstTekst, 120);
+        out.beskjed = tvStr(o.dagensBeskjed, 220);
+        return out;
+      }
+
+      function normMenuDate(k) {
+        var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(k).replace(/^\s+|\s+$/g, ""));
+        return m ? m[1] + "-" + pad(+m[2]) + "-" + pad(+m[3]) : null;
+      }
+
+      function menuFromCfg(meny) {
+        var out = {};
+        Object.keys(BASE_MENU).forEach(function (k) { out[k] = BASE_MENU[k]; });
+        if (!meny || typeof meny !== "object" || meny instanceof Array) return out;
+        Object.keys(meny).forEach(function (rawKey) {
+          var k = normMenuDate(rawKey), v = meny[rawKey];
+          if (!k || !v || typeof v !== "object") return;
+          var base = BASE_MENU[k] || OVERASKELSE;
+          var dish = tvStr(v.rett, 120) || base.dish;
+          var hus = HOUSE_BY_NAME[tvStr(v.hus, 60).toLowerCase()] || base.house;
+          var occ = typeof v.anledning === "string" ? tvStr(v.anledning, 60) : (base.occasion || "");
+          out[k] = { dish: dish, house: hus, occasion: occ };
+        });
+        return out;
+      }
+
+      function styringFilterCards(list) {
+        if (tv.pause) return [document.getElementById("card-buddy")];
+        var kept = list.filter(function (el) { return !(el && tv.skjulte.indexOf(String(el.id).replace(/^card-/, "")) >= 0); });
+        return kept.length ? kept : [document.getElementById("card-dinner")];
+      }
+
+      function applyTvTexts(hm) {
+        var w = document.getElementById("welcome");
+        if (w && mode !== "thanks") {
+          var wt = tv.velkomst || "Velkommen Tor, Marita og Nils";
+          if (w.textContent !== wt) w.textContent = wt;
+        }
+        var b = document.getElementById("dagBeskjed");
+        if (b) {
+          if (tv.beskjed) { if (b.textContent !== tv.beskjed) b.textContent = tv.beskjed; if (b.hidden) b.hidden = false; }
+          else if (!b.hidden) { b.hidden = true; b.textContent = ""; }
+        }
+        var pc = document.getElementById("tvPauseClock");
+        if (pc && tv.pause && hm) pc.textContent = hm;
+      }
+
+      function applyTvPause() {
+        var el = document.getElementById("tvPause");
+        if (!el) return;
+        var txt = document.getElementById("tvPauseTxt");
+        if (tv.pause) {
+          txt.textContent = tv.pauseTekst || "Hotell Nyheim hviler akkurat nå";
+          el.hidden = false;
+          document.documentElement.setAttribute("data-tv-pause", "1");
+          if (typeof nilsSoundOn !== "undefined" && nilsSoundOn) setNilsSound(false);
+        } else {
+          el.hidden = true;
+          document.documentElement.removeAttribute("data-tv-pause");
+        }
+      }
+
+      function applyStyringConfig(cfg) {
+        if (!cfg || typeof cfg !== "object" || cfg instanceof Array) return false;
+        var prevTv = tv;
+        tv = tvFromCfg(cfg.tvSkjerm);
+        NILS_FALLBACK_DWELL_MS = tv.kortSek * 1000;
+        var newMenu = menuFromCfg(cfg.meny);
+        var sig = JSON.stringify(newMenu);
+        if (sig !== menuSig) {
+          menuSig = sig;
+          Object.keys(MENU).forEach(function (k) { delete MENU[k]; });
+          Object.keys(newMenu).forEach(function (k) { MENU[k] = newMenu[k]; });
+          if (contentDate && mode !== "thanks") applyContent(contentDate);
+        }
+        document.documentElement.setAttribute("data-tv-kortsek", String(tv.kortSek));
+        applyTvTexts(lastClockHm);
+        applyTvPause();
+        var cs = JSON.stringify([tv.kortSek, tv.skjulte, tv.pause]);
+        var changedCards = cs !== tvCardSig;
+        tvCardSig = cs;
+        if (prevTv.musikkAv !== tv.musikkAv || prevTv.pause !== tv.pause) { syncBgMusic(); updateBgHint(); }
+        if (changedCards && cards.length) setupCards();
+        return true;
+      }
+
+      function styringGot(text) {
+        var cfg;
+        try { cfg = typeof text === "string" ? JSON.parse(text.replace(/^\uFEFF/, "")) : text; } catch (e) { return; }
+        if (applyStyringConfig(cfg)) {
+          try { localStorage.setItem(STYRING_CACHE_KEY, JSON.stringify(cfg)); } catch (e2) {}
+        }
+      }
+
+      function styringJsonp(url) {
+        var cb = "__nyheimStyring" + Date.now();
+        var sc = document.createElement("script");
+        var tm = setTimeout(cleanup, 20000);
+        function cleanup() {
+          clearTimeout(tm);
+          try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+          if (sc.parentNode) sc.parentNode.removeChild(sc);
+          styringBusy = false;
+        }
+        window[cb] = function (cfg) { styringGot(cfg); cleanup(); };
+        sc.onerror = cleanup;
+        sc.src = url + (url.indexOf("?") < 0 ? "?" : "&") + "callback=" + cb + "&t=" + Date.now();
+        document.head.appendChild(sc);
+      }
+
+      function fetchStyring() {
+        var url = styringUrl();
+        if (!url || styringBusy) return;
+        styringBusy = true;
+        var sep = url.indexOf("?") < 0 ? "?" : "&";
+        if (window.fetch) {
+          fetch(url + sep + "t=" + Date.now(), { cache: "no-store", credentials: "omit" })
+            .then(function (res) { if (!res.ok) throw new Error("http " + res.status); return res.text(); })
+            .then(function (t) { styringBusy = false; styringGot(t); })
+            .catch(function () { styringJsonp(url); }); /* CORS/nett feil → JSONP (script-tag, uten CORS) */
+        } else styringJsonp(url);
+      }
+
+      function startStyring() {
+        try {
+          var cached = localStorage.getItem(STYRING_CACHE_KEY);
+          if (cached && styringUrl()) applyStyringConfig(JSON.parse(cached));
+        } catch (e) {}
+        if (!styringUrl()) return;
+        fetchStyring();
+        styringTimer = setInterval(fetchStyring, STYRING_POLL_MS);
+      }
+
       function pad(n) {
         return n < 10 ? "0" + n : String(n);
       }
 
       function ymd(d) {
         return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      }
+
+      var ANKOMST_DATO = "2026-12-19";
+
+      function osloYmd(d) {
+        try {
+          var s = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Europe/Oslo",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+          }).format(d);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        } catch (e) {}
+        return ymd(d);
+      }
+
+      function ankomstVisibleOn(t) {
+        if (arguments.length === 0 || t == null) {
+          var cur = now();
+          return (frozenDate ? ymd(cur) : osloYmd(cur)) === ANKOMST_DATO;
+        }
+        return osloYmd(t) === ANKOMST_DATO;
       }
 
       function parseDatoParam() {
@@ -2165,6 +2625,7 @@
           lastDateText = ds;
         }
         applyNight(t);
+        applyTvTexts(hm);
         tickQuietHours();
         if (mode !== "thanks") renderCountdown(t);
         if (mode !== "thanks") {
@@ -2193,6 +2654,7 @@
           document.getElementById("card-buddy"),
           document.getElementById("card-spa")
         ];
+        if (ankomstVisibleOn()) list.unshift(document.getElementById("card-ankomst"));
         if (mode === "preview") list.push(document.getElementById("card-welcome"));
         if (hintVisibleOn(now())) list.push(document.getElementById("card-hint"));
         list.push(document.getElementById("card-vits"));
@@ -2200,7 +2662,7 @@
         var nm = nisseModeFor(now());
         lastNisseMode = nm;
         if (nm === "live" || nm === "sleep") list.unshift(document.getElementById("card-nisse"));
-        return list;
+        return styringFilterCards(list);
       }
 
       function renderDots() {
@@ -2603,7 +3065,11 @@
         var el = document.getElementById("bgHint");
         if (!el) return;
         var state, title;
-        if (!bgWanted) {
+        if (tv.musikkAv || tv.pause) {
+          state = "off";
+          title = "Bakgrunnsmusikk er slått av fra Nyheim Styring";
+          el.textContent = "🔇";
+        } else if (!bgWanted) {
           state = "off";
           title = "Bakgrunnsmusikk av (M for å slå på)";
           el.textContent = "🔇";
@@ -2647,7 +3113,7 @@
         var start = a.volume;
         if (ms <= 0 || Math.abs(start - target) < 0.005) {
           a.volume = target;
-          if (target === 0 && (!bgWanted || (isQuietHours(now()) && !quietOverrideActive()))) {
+          if (target === 0 && (!bgWanted || tv.musikkAv || tv.pause || (isQuietHours(now()) && !quietOverrideActive()))) {
             a.pause();
           }
           updateBgHint();
@@ -2661,7 +3127,7 @@
             clearInterval(bgFadeTimer);
             bgFadeTimer = null;
             a.volume = target;
-            if (target === 0 && (!bgWanted || (isQuietHours(now()) && !quietOverrideActive()))) a.pause();
+            if (target === 0 && (!bgWanted || tv.musikkAv || tv.pause || (isQuietHours(now()) && !quietOverrideActive()))) a.pause();
             updateBgHint();
           }
         }, 40);
@@ -2669,7 +3135,7 @@
       }
 
       function syncBgMusic() {
-        var target = (bgWanted && bgUnlocked && !nilsSoundOn && soundAllowed()) ? BG_VOL : 0;
+        var target = (bgWanted && !tv.musikkAv && !tv.pause && bgUnlocked && !nilsSoundOn && soundAllowed()) ? BG_VOL : 0;
         fadeBgTo(target, BG_FADE_MS);
       }
 
@@ -2683,6 +3149,7 @@
       }
 
       function toggleBgMusic() {
+        if (tv.musikkAv || tv.pause) return; /* styrt fra Nyheim Styring */
         bgWanted = !bgWanted;
         bgUnlocked = true;
         if (bgWanted && isQuietHours(now())) grantQuietOverride();
@@ -2753,7 +3220,7 @@
         }
         var start = 0;
         var q = window.location.search || "";
-        var kn = /(?:\?|&)kort=(nils|nisse|vits|hint)(?:&|$)/.exec(q);
+        var kn = /(?:\?|&)kort=(ankomst|nils|nisse|vits|hint)(?:&|$)/.exec(q);
         if (kn) {
           var wantId = "card-" + kn[1];
           start = 0;
@@ -3971,14 +4438,15 @@
       }
 
       function cardDuration(el) {
+        var kms = tv.kortSek * 1000, longMs = Math.round(kms * 75 / 40);
         if (el && el.id === "card-nisse") {
           var t = now();
           var m = t.getHours() * 60 + t.getMinutes();
           var inArr = nisseModeFor(t) === "live" && m >= NISSE_ARRIVE_MIN && m < NISSE_ARRIVE_MIN + NISSE_STAY_MIN;
-          return inArr ? 75000 : 40000;
+          return inArr ? longMs : kms;
         }
-        if (el && el.id === "card-hint") return 75000;
-        return 40000;
+        if (el && el.id === "card-hint") return longMs;
+        return kms;
       }
 
       function scheduleNextCard() {
@@ -4123,6 +4591,8 @@
         window.__nyheimSetDemoIdle = setDemoIdle;
         window.__nyheimBuildHint = buildHint;
         window.__nyheimHintVisibleOn = hintVisibleOn;
+        window.__nyheimAnkomstVisibleOn = ankomstVisibleOn;
+        window.__nyheimOsloYmd = osloYmd;
         window.__nyheimIsQuietHours = isQuietHours;
         window.__nyheimSoundAllowed = soundAllowed;
         window.__nyheimUnlockBg = unlockBgMusic;
@@ -4166,10 +4636,12 @@
         }, false);
       }
 
+      if (styringUrl()) { try { var cc = localStorage.getItem(STYRING_CACHE_KEY); if (cc) applyStyringConfig(JSON.parse(cc)); } catch (e) {} }
       resolveMode(now());
       setupCards();
       setupLayout();
       tick();
+      startStyring();
       setInterval(tick, 1000);
       scheduleMidnight();
       placeLights();
